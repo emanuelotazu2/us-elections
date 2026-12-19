@@ -36,7 +36,7 @@ Each view has its own address, e.g. `#trends/GA/2020`, `#trends/US/2008` or `#pr
 index.qmd               the dashboard (Quarto, renders to one self-contained index.html)
 www/app.js, style.css   maps, charts and interaction (plain JavaScript and CSS, inlined at render)
 _includes/head.html     page metadata (description, link preview, fonts)
-static/              files published next to index.html: favicon, link-preview image (og.png), _headers
+static/              files published next to index.html: favicon, link-preview image (og.png), _headers, robots.txt, sitemap.xml
 R/site_data.R           prepares the JSON the page uses
 R/map_paths.R           state shapes as SVG paths, Alaska and Hawaii moved (data-derived/state_paths.csv)
 R/og_image.R            builds static/og.png (needs Google Chrome)
