@@ -1,0 +1,226 @@
+---
+pagetitle: "US Presidential Elections, 1976–2024 · Emanuel Otazu"
+lang: en
+format:
+  html:
+    minimal: true
+    embed-resources: false
+    include-in-header: _includes/head.html
+    section-divs: false
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+source("R/site_data.R")
+d <- site_data()
+model <- dplyr::bind_rows(d$model, .id = "year")
+by_year <- model |>
+  dplyr::mutate(act = da - ra, pr = dp - rp) |>
+  dplyr::group_by(year) |>
+  dplyr::summarise(miss = sum((act > 0) != (pr > 0)), r2 = cor(act, pr)^2)
+yr_first <- min(d$model_years); yr_last <- max(d$model_years)
+miss_rng <- paste0(min(by_year$miss), "–", max(by_year$miss))
+r2_rng   <- paste0(round(100 * min(by_year$r2)), "–", round(100 * max(by_year$r2)), "%")
+last_election <- max(d$years)
+```
+
+```{r}
+#| output: asis
+cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
+```
+
+```{=html}
+<div id="tip" role="tooltip"></div>
+<header class="top">
+  <div class="mondrian" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="wrap head">
+    <a class="brand" href="https://emanuelotazu.com">Emanuel Otazu<small>Data science &amp; social research</small></a>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button id="tab-overview" role="tab" type="button" aria-controls="overview">Overview</button>
+      <button id="tab-trends" role="tab" type="button" aria-controls="trends">Voting trends</button>
+      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions">Predictions</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+```
+
+<!-- OVERVIEW ------------------------------------------------------------- -->
+```{=html}
+<section id="overview" class="view" role="tabpanel" aria-labelledby="tab-overview">
+  <p class="kicker">US presidential elections · 1976–2024</p>
+  <h1>How each state votes, and how much demographics explain</h1>
+  <p class="lead">Every four years, the president of the United States is chosen state by state through the Electoral College.
+  This dashboard follows how each of the 50 states and DC voted in the 13 elections from 1976 to 2024, and tests a simple idea:
+  can the racial and ethnic makeup of a state, on its own, predict who it votes for?</p>
+```
+
+::: {.findings}
+::: {.finding}
+[California]{.num}
+Republican in every election from 1976 to 1988, Democratic in every one since 1992. Virginia and Colorado turned Democratic in 2008; Ohio, Florida and Iowa moved the other way.
+:::
+::: {.finding}
+[`r miss_rng` states]{.num}
+called wrong in each election (`r yr_first`–`r yr_last`) by a model that only knows each state's racial and ethnic makeup.
+:::
+::: {.finding}
+[`r r2_rng`]{.num}
+of the differences between states' margins explained by demographics. The rest is history, region, religion, economy and campaigns.
+:::
+:::
+
+```{=html}
+  <div class="cta">
+    <a class="btn primary" href="#trends" data-go="trends">Explore the map</a>
+    <a class="btn" href="#predictions" data-go="predictions">See the predictions</a>
+  </div>
+```
+
+::: {.cols}
+::: {}
+## Two questions
+
+1. **How have party preferences changed across states and regions?** The *Voting trends* tab shows every state's
+   result from 1976 to `r last_election` on a map you can play through time, and the history of any state you pick.
+2. **How far do demographic patterns go in explaining the results?** The *Predictions* tab compares, for each election
+   from `r yr_first` to `r yr_last`, the actual result with the one a demographic model predicts, state by state and in electoral votes.
+
+## What we found
+
+- Party preferences by state changed a lot. Minnesota (and DC) voted Democratic in all 13 elections; Alaska, Idaho,
+  Kansas, Nebraska, North Dakota, Oklahoma, South Dakota, Utah and Wyoming voted Republican in all of them. Most other states changed sides at least once.
+- Demographics alone do not explain voting. The model expects racially homogeneous white states to vote Republican and
+  diverse states to vote Democratic, so it misses regional patterns such as the Democratic lean of New England or the
+  Republican lean of the Deep South.
+- In every election studied, the model gives Democrats fewer electoral votes than they actually won: most of the states
+  it gets wrong were won by the Democrat but predicted Republican, such as Maine, New Hampshire, Michigan, Oregon or Colorado.
+:::
+::: {}
+## How to read it
+
+- **Maps** colour each state by the Democratic share of the two-party vote (Democrat + Republican). Darker blue is more Democratic, darker red more Republican.
+- **Margin** is the Democratic share minus the Republican share of all votes, in percentage points (D +5 means the Democrat won by 5 points).
+- **Predicted** shares come from one linear regression per election across the 50 states: each party's vote share on the shares of White, Black,
+  American Indian and Alaska Native, Asian, Native Hawaiian and Pacific Islander, multiracial and Hispanic residents.
+- Electoral votes give each state's votes to its statewide winner. Maine and Nebraska can split theirs by district; that is ignored here, so totals can differ by one vote from the official count.
+
+## A note on ethics
+
+Racial categories in census data do not fully capture how people identify themselves, and they are socially constructed,
+not biological (Oyěwùmí, 1997). Associating behaviour with groups defined by shared physical traits can cause harm.
+The relationships shown here are associations between state-level aggregates, **not causal effects**, and say nothing about how any individual votes.
+:::
+:::
+
+## Data and method {#data}
+
+::: {.sources}
+- **Election results**: MIT Election Data and Science Lab, *U.S. President 1976–2024*, Harvard Dataverse,
+  [doi:10.7910/DVN/42MVDX](https://doi.org/10.7910/DVN/42MVDX) (version 10.1, CC0). Official state-level returns for every candidate.
+- **Demographics**: US Census Bureau through the [tidycensus](https://walker-data.com/tidycensus/) R package. 2000 and 2020: decennial census;
+  2008, 2012, 2016 and 2024: American Community Survey 1-year estimates (tables B02001 and B03001); 2004 uses the 2000 census.
+- **Electoral votes**: [National Archives](https://www.archives.gov/electoral-college), allocation by state for each election.
+- **Map**: US Census Bureau cartographic boundary file of states (1:20,000,000), with Alaska and Hawaii moved for display.
+- Code, data and full method: [github.com/emanuelotazu2/us-elections](https://github.com/emanuelotazu2/us-elections).
+:::
+
+## About this project
+
+Built from a course project for Intermediate Data Science at Macalester College by Emanuel Deleon Otazu, Rylan Mueller and Brian Pryzby.
+Emanuel built the original Shiny app, cleaned the data and wrote the texts; this version is a rewrite as a fast static dashboard, updated with the 2024 election.
+More work at [emanuelotazu.com](https://emanuelotazu.com).
+
+<p class="small muted">References: MIT Election Data and Science Lab, Election Data. National Conference of State Legislatures, Election Administration at State and Local Levels.
+Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of Western Gender Discourses</em>. University of Minnesota Press.</p>
+
+```{=html}
+</section>
+
+<!-- VOTING TRENDS -->
+<section id="trends" class="view" role="tabpanel" aria-labelledby="tab-trends" hidden>
+  <p class="kicker">Voting trends</p>
+  <h1>Who won each state, 1976–2024</h1>
+  <p class="lead">Move through the elections, or press play. Tap a state, or pick one from the list, to see its history.</p>
+  <div class="controls">
+    <span class="year-big" id="year-big" aria-live="polite"></span>
+    <button class="play" id="play" type="button" aria-label="Play the elections in order"></button>
+    <label class="slider"><span class="ticks" id="ticks" aria-hidden="true"></span>
+      <input type="range" id="year" aria-label="Election year"></label>
+  </div>
+  <div class="grid-map">
+    <figure style="margin:0">
+      <svg class="map" id="map" role="img" aria-label="Map of the US coloured by the Democratic share of the two-party vote"></svg>
+      <div class="legend" id="legend"></div>
+    </figure>
+    <aside class="panel">
+      <h3>National popular vote</h3>
+      <div id="nat"></div>
+      <p class="hint">Hover over a state for its numbers, or tap it to see its history below. Each state's colour is its own result, not the national one.</p>
+    </aside>
+  </div>
+  <div class="state-head">
+    <h2 id="st-name"></h2>
+    <label class="pick">State<select id="state-select"></select></label>
+  </div>
+  <p id="st-sum"></p>
+  <div class="key"><span><i style="background:#1e4c9a"></i>Democrat</span><span><i style="background:#d9382b"></i>Republican</span><span><i style="background:#8a8a84"></i>Other candidates</span></div>
+  <div class="chart" id="trend"></div>
+  <p class="small muted" id="st-note"></p>
+</section>
+
+<!-- PREDICTIONS -->
+<section id="predictions" class="view" role="tabpanel" aria-labelledby="tab-predictions" hidden>
+  <p class="kicker">Predictions</p>
+  <h1>What if demographics alone decided the election?</h1>
+  <p class="lead">For each election, a linear model predicts every state's vote from its racial and ethnic makeup only.
+  Compare its map with the real one, and see where it misses and by how much.</p>
+  <div class="controls">
+    <span class="year-big" id="pred-year"></span>
+    <div class="seg" id="pred-years" role="group" aria-label="Election year"></div>
+  </div>
+  <div class="twomaps">
+    <figure style="margin:0">
+      <h3>Actual result</h3>
+      <svg class="map" id="map-actual" role="img" aria-label="Map of the actual winner in each state"></svg>
+      <div id="ev-actual"></div>
+    </figure>
+    <figure style="margin:0">
+      <h3>Predicted by the demographic model</h3>
+      <svg class="map" id="map-pred" role="img" aria-label="Map of the predicted winner in each state"></svg>
+      <div id="ev-pred"></div>
+    </figure>
+  </div>
+  <p class="small muted"><span class="legend-sw" style="background:#1e4c9a"></span>Democrat &nbsp; <span class="legend-sw" style="background:#d9382b"></span>Republican &nbsp; <span class="legend-sw miss"></span>Outlined: winner called wrong. DC is not in the model and is shown with its actual result.</p>
+  <div class="stats" id="stats"></div>
+  <p id="miss-list"></p>
+  <div class="state-head">
+    <h2>Error by state</h2>
+    <div class="seg" id="err-sort" role="group" aria-label="Sort states"></div>
+  </div>
+  <p>Predicted minus actual margin, in percentage points. <span style="color:var(--dem);font-weight:600">Blue bars</span>: the model was too Democratic;
+  <span style="color:var(--rep);font-weight:600">red bars</span>: too Republican. Outlined bars and bold names are states whose winner it got wrong.</p>
+  <div class="chart" id="err"></div>
+  <div class="note">
+    <p><strong>Why it misses.</strong> The model only sees race and ethnicity. It cannot see what makes Vermont or Maine vote Democratic,
+    or West Virginia vote Republican, despite similar demographics. Its errors are a map of everything else that shapes how a state votes.</p>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Data: MIT Election Data and Science Lab; US Census Bureau; National Archives. Map and charts drawn in the browser, no tracking cookies.
+    <a href="https://github.com/emanuelotazu2/us-elections">Code on GitHub</a> · <a href="https://emanuelotazu.com">emanuelotazu.com</a></p>
+  </div>
+</footer>
+```
+
+```{r}
+#| output: asis
+cat('<script type="application/json" id="site-data">', site_json(), '</script>\n', sep = "")
+cat("<script>\n", readLines("www/app.js"), "</script>\n", sep = "\n")
+```

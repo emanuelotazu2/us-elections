@@ -1,0 +1,358 @@
+year,state,electoral_votes
+2000,Alabama,9
+2000,Alaska,3
+2000,Arizona,8
+2000,Arkansas,6
+2000,California,54
+2000,Colorado,8
+2000,Connecticut,8
+2000,Delaware,3
+2000,District of Columbia,3
+2000,Florida,25
+2000,Georgia,13
+2000,Hawaii,4
+2000,Idaho,4
+2000,Illinois,22
+2000,Indiana,12
+2000,Iowa,7
+2000,Kansas,6
+2000,Kentucky,8
+2000,Louisiana,9
+2000,Maine,4
+2000,Maryland,10
+2000,Massachusetts,12
+2000,Michigan,18
+2000,Minnesota,10
+2000,Mississippi,7
+2000,Missouri,11
+2000,Montana,3
+2000,Nebraska,5
+2000,Nevada,4
+2000,New Hampshire,4
+2000,New Jersey,15
+2000,New Mexico,5
+2000,New York,33
+2000,North Carolina,14
+2000,North Dakota,3
+2000,Ohio,21
+2000,Oklahoma,8
+2000,Oregon,7
+2000,Pennsylvania,23
+2000,Rhode Island,4
+2000,South Carolina,8
+2000,South Dakota,3
+2000,Tennessee,11
+2000,Texas,32
+2000,Utah,5
+2000,Vermont,3
+2000,Virginia,13
+2000,Washington,11
+2000,West Virginia,5
+2000,Wisconsin,11
+2000,Wyoming,3
+2004,Alabama,9
+2004,Alaska,3
+2004,Arizona,10
+2004,Arkansas,6
+2004,California,55
+2004,Colorado,9
+2004,Connecticut,7
+2004,Delaware,3
+2004,District of Columbia,3
+2004,Florida,27
+2004,Georgia,15
+2004,Hawaii,4
+2004,Idaho,4
+2004,Illinois,21
+2004,Indiana,11
+2004,Iowa,7
+2004,Kansas,6
+2004,Kentucky,8
+2004,Louisiana,9
+2004,Maine,4
+2004,Maryland,10
+2004,Massachusetts,12
+2004,Michigan,17
+2004,Minnesota,10
+2004,Mississippi,6
+2004,Missouri,11
+2004,Montana,3
+2004,Nebraska,5
+2004,Nevada,5
+2004,New Hampshire,4
+2004,New Jersey,15
+2004,New Mexico,5
+2004,New York,31
+2004,North Carolina,15
+2004,North Dakota,3
+2004,Ohio,20
+2004,Oklahoma,7
+2004,Oregon,7
+2004,Pennsylvania,21
+2004,Rhode Island,4
+2004,South Carolina,8
+2004,South Dakota,3
+2004,Tennessee,11
+2004,Texas,34
+2004,Utah,5
+2004,Vermont,3
+2004,Virginia,13
+2004,Washington,11
+2004,West Virginia,5
+2004,Wisconsin,10
+2004,Wyoming,3
+2008,Alabama,9
+2008,Alaska,3
+2008,Arizona,10
+2008,Arkansas,6
+2008,California,55
+2008,Colorado,9
+2008,Connecticut,7
+2008,Delaware,3
+2008,District of Columbia,3
+2008,Florida,27
+2008,Georgia,15
+2008,Hawaii,4
+2008,Idaho,4
+2008,Illinois,21
+2008,Indiana,11
+2008,Iowa,7
+2008,Kansas,6
+2008,Kentucky,8
+2008,Louisiana,9
+2008,Maine,4
+2008,Maryland,10
+2008,Massachusetts,12
+2008,Michigan,17
+2008,Minnesota,10
+2008,Mississippi,6
+2008,Missouri,11
+2008,Montana,3
+2008,Nebraska,5
+2008,Nevada,5
+2008,New Hampshire,4
+2008,New Jersey,15
+2008,New Mexico,5
+2008,New York,31
+2008,North Carolina,15
+2008,North Dakota,3
+2008,Ohio,20
+2008,Oklahoma,7
+2008,Oregon,7
+2008,Pennsylvania,21
+2008,Rhode Island,4
+2008,South Carolina,8
+2008,South Dakota,3
+2008,Tennessee,11
+2008,Texas,34
+2008,Utah,5
+2008,Vermont,3
+2008,Virginia,13
+2008,Washington,11
+2008,West Virginia,5
+2008,Wisconsin,10
+2008,Wyoming,3
+2012,Alabama,9
+2012,Alaska,3
+2012,Arizona,11
+2012,Arkansas,6
+2012,California,55
+2012,Colorado,9
+2012,Connecticut,7
+2012,Delaware,3
+2012,District of Columbia,3
+2012,Florida,29
+2012,Georgia,16
+2012,Hawaii,4
+2012,Idaho,4
+2012,Illinois,20
+2012,Indiana,11
+2012,Iowa,6
+2012,Kansas,6
+2012,Kentucky,8
+2012,Louisiana,8
+2012,Maine,4
+2012,Maryland,10
+2012,Massachusetts,11
+2012,Michigan,16
+2012,Minnesota,10
+2012,Mississippi,6
+2012,Missouri,10
+2012,Montana,3
+2012,Nebraska,5
+2012,Nevada,6
+2012,New Hampshire,4
+2012,New Jersey,14
+2012,New Mexico,5
+2012,New York,29
+2012,North Carolina,15
+2012,North Dakota,3
+2012,Ohio,18
+2012,Oklahoma,7
+2012,Oregon,7
+2012,Pennsylvania,20
+2012,Rhode Island,4
+2012,South Carolina,9
+2012,South Dakota,3
+2012,Tennessee,11
+2012,Texas,38
+2012,Utah,6
+2012,Vermont,3
+2012,Virginia,13
+2012,Washington,12
+2012,West Virginia,5
+2012,Wisconsin,10
+2012,Wyoming,3
+2016,Alabama,9
+2016,Alaska,3
+2016,Arizona,11
+2016,Arkansas,6
+2016,California,55
+2016,Colorado,9
+2016,Connecticut,7
+2016,Delaware,3
+2016,District of Columbia,3
+2016,Florida,29
+2016,Georgia,16
+2016,Hawaii,4
+2016,Idaho,4
+2016,Illinois,20
+2016,Indiana,11
+2016,Iowa,6
+2016,Kansas,6
+2016,Kentucky,8
+2016,Louisiana,8
+2016,Maine,4
+2016,Maryland,10
+2016,Massachusetts,11
+2016,Michigan,16
+2016,Minnesota,10
+2016,Mississippi,6
+2016,Missouri,10
+2016,Montana,3
+2016,Nebraska,5
+2016,Nevada,6
+2016,New Hampshire,4
+2016,New Jersey,14
+2016,New Mexico,5
+2016,New York,29
+2016,North Carolina,15
+2016,North Dakota,3
+2016,Ohio,18
+2016,Oklahoma,7
+2016,Oregon,7
+2016,Pennsylvania,20
+2016,Rhode Island,4
+2016,South Carolina,9
+2016,South Dakota,3
+2016,Tennessee,11
+2016,Texas,38
+2016,Utah,6
+2016,Vermont,3
+2016,Virginia,13
+2016,Washington,12
+2016,West Virginia,5
+2016,Wisconsin,10
+2016,Wyoming,3
+2020,Alabama,9
+2020,Alaska,3
+2020,Arizona,11
+2020,Arkansas,6
+2020,California,55
+2020,Colorado,9
+2020,Connecticut,7
+2020,Delaware,3
+2020,District of Columbia,3
+2020,Florida,29
+2020,Georgia,16
+2020,Hawaii,4
+2020,Idaho,4
+2020,Illinois,20
+2020,Indiana,11
+2020,Iowa,6
+2020,Kansas,6
+2020,Kentucky,8
+2020,Louisiana,8
+2020,Maine,4
+2020,Maryland,10
+2020,Massachusetts,11
+2020,Michigan,16
+2020,Minnesota,10
+2020,Mississippi,6
+2020,Missouri,10
+2020,Montana,3
+2020,Nebraska,5
+2020,Nevada,6
+2020,New Hampshire,4
+2020,New Jersey,14
+2020,New Mexico,5
+2020,New York,29
+2020,North Carolina,15
+2020,North Dakota,3
+2020,Ohio,18
+2020,Oklahoma,7
+2020,Oregon,7
+2020,Pennsylvania,20
+2020,Rhode Island,4
+2020,South Carolina,9
+2020,South Dakota,3
+2020,Tennessee,11
+2020,Texas,38
+2020,Utah,6
+2020,Vermont,3
+2020,Virginia,13
+2020,Washington,12
+2020,West Virginia,5
+2020,Wisconsin,10
+2020,Wyoming,3
+2024,Alabama,9
+2024,Alaska,3
+2024,Arizona,11
+2024,Arkansas,6
+2024,California,54
+2024,Colorado,10
+2024,Connecticut,7
+2024,Delaware,3
+2024,District of Columbia,3
+2024,Florida,30
+2024,Georgia,16
+2024,Hawaii,4
+2024,Idaho,4
+2024,Illinois,19
+2024,Indiana,11
+2024,Iowa,6
+2024,Kansas,6
+2024,Kentucky,8
+2024,Louisiana,8
+2024,Maine,4
+2024,Maryland,10
+2024,Massachusetts,11
+2024,Michigan,15
+2024,Minnesota,10
+2024,Mississippi,6
+2024,Missouri,10
+2024,Montana,4
+2024,Nebraska,5
+2024,Nevada,6
+2024,New Hampshire,4
+2024,New Jersey,14
+2024,New Mexico,5
+2024,New York,28
+2024,North Carolina,16
+2024,North Dakota,3
+2024,Ohio,17
+2024,Oklahoma,7
+2024,Oregon,8
+2024,Pennsylvania,19
+2024,Rhode Island,4
+2024,South Carolina,9
+2024,South Dakota,3
+2024,Tennessee,11
+2024,Texas,40
+2024,Utah,6
+2024,Vermont,3
+2024,Virginia,13
+2024,Washington,12
+2024,West Virginia,4
+2024,Wisconsin,10
+2024,Wyoming,3

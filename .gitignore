@@ -5,4 +5,12 @@
 .DS_Store
 rsconnect/
 .Renviron
-data-derived/
+.wrangler/
+_deploy/
+.quarto/
+index_files/
+# the big model output with geometries is not tracked; the small CSVs are
+data-derived/*.rda
+/index.html
+/favicon.svg
+.claude/
