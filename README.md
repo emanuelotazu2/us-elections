@@ -47,13 +47,14 @@ data-raw/
   electoral_votes.csv      electoral votes by state, 2000–2024
 data-derived/           outputs of the R scripts (the CSVs are tracked; the .rda is not)
 build.sh                renders the page into site/
-site/                   the built dashboard: what Cloudflare Pages publishes (do not edit by hand)
+wrangler.jsonc          Cloudflare settings: publish site/ as static files
+site/                   the built dashboard: what Cloudflare publishes (do not edit by hand)
 app/                    the previous Shiny version (https://edeleono.shinyapps.io/US-Elections-Project/)
 ```
 
 ## Build and publish
 
-This repository is the only source of the project, and Cloudflare Pages is connected to it:
+This repository is the only source of the project, and Cloudflare is connected to it:
 **every push to `main` publishes the `site/` folder** at <https://us-elections.emanuelotazu.com>.
 Cloudflare does not run R, so the page is built locally and `site/` is committed with each change.
 
@@ -64,8 +65,9 @@ Requirements: R with `tidyverse` and `jsonlite`, and [Quarto](https://quarto.org
 git add -A && git commit -m "..." && git push   # publishes
 ```
 
-Cloudflare Pages settings (Workers & Pages → the project → Settings → Build): production branch `main`,
-no build command, build output directory `site`. The custom domain and Web Analytics are set there too.
+On Cloudflare it is a Worker with static assets (`wrangler.jsonc`, project `us-elections-dashboard`) connected to this
+repository: branch `main`, no build command, deploy command `npx wrangler deploy`. The custom domain is set in the
+Worker's settings (Domains & Routes).
 
 ## Rebuild the data (optional)
 

@@ -1,0 +1,8 @@
+// Cloudflare (Workers static assets): this repository is connected to Cloudflare and every
+// push to main publishes the site/ folder as it is. No build step runs on Cloudflare:
+// the page is built locally with ./build.sh and site/ is committed.
+{
+  "name": "us-elections-dashboard",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
