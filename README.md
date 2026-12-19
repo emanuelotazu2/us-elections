@@ -14,10 +14,10 @@ and charts are drawn in the browser from data prepared in R, so it loads instant
 | Tab | What it shows |
 |---|---|
 | **Overview** | The questions, key findings, how to read the charts, data sources and ethical considerations |
-| **Voting trends** | Map of the Democratic share of the two-party vote for every election from 1976 to 2024 (slider and play button), the national popular vote, and the history of any state (tap it on the map or pick it from the list) |
+| **Voting trends** | Map of the Democratic share of the two-party vote for every election from 1976 to 2024 (slider and play button) with a panel beside it: the national popular vote and its history, or, after tapping a state, that state's result and history. Tapping a year on the chart moves the map to that year |
 | **Predictions** | For each election from 2000 to 2024: actual vs. predicted winner by state (demographic model), electoral votes and the prediction error by state |
 
-Each view has its own address, e.g. `#trends/GA/2020` or `#predictions/2016`.
+Each view has its own address, e.g. `#trends/GA/2020`, `#trends/US/2008` or `#predictions/2016`.
 
 ## Key findings
 

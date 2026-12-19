@@ -141,7 +141,7 @@ Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of We
 <section id="trends" class="view" role="tabpanel" aria-labelledby="tab-trends" hidden>
   <p class="kicker">Voting trends</p>
   <h1>Who won each state, 1976–2024</h1>
-  <p class="lead">Move through the elections, or press play. Tap a state, or pick one from the list, to see its history.</p>
+  <p class="lead">Move through the elections, or press play. Tap a state to see its history, or a year on its chart to jump there; tap the state again to go back to the whole country.</p>
   <div class="controls">
     <span class="year-big" id="year-big" aria-live="polite"></span>
     <button class="play" id="play" type="button" aria-label="Play the elections in order"></button>
@@ -153,20 +153,19 @@ Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of We
       <svg class="map" id="map" role="img" aria-label="Map of the US coloured by the Democratic share of the two-party vote"></svg>
       <div class="legend" id="legend"></div>
     </figure>
-    <aside class="panel">
-      <h3>National popular vote</h3>
-      <div id="nat"></div>
-      <p class="hint">Hover over a state for its numbers, or tap it to see its history below. Each state's colour is its own result, not the national one.</p>
+    <aside class="panel" id="st-panel" aria-live="polite">
+      <button type="button" class="back" id="st-back" hidden>&larr; United States</button>
+      <div class="st-title">
+        <h2 id="st-name"></h2>
+        <label class="pick"><span class="sr">Choose a state</span><select id="state-select"></select></label>
+      </div>
+      <p class="st-sub" id="st-sub"></p>
+      <div id="st-bar"></div>
+      <div class="key"><span><i style="background:#1e4c9a"></i>Democrat</span><span><i style="background:#d9382b"></i>Republican</span><span><i style="background:#8a8a84"></i>Other</span></div>
+      <div class="chart" id="trend"></div>
+      <p class="small muted" id="st-note"></p>
     </aside>
   </div>
-  <div class="state-head">
-    <h2 id="st-name"></h2>
-    <label class="pick">State<select id="state-select"></select></label>
-  </div>
-  <p id="st-sum"></p>
-  <div class="key"><span><i style="background:#1e4c9a"></i>Democrat</span><span><i style="background:#d9382b"></i>Republican</span><span><i style="background:#8a8a84"></i>Other candidates</span></div>
-  <div class="chart" id="trend"></div>
-  <p class="small muted" id="st-note"></p>
 </section>
 
 <!-- PREDICTIONS -->

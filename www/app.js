@@ -10,7 +10,7 @@
   var NAMES = D.states.map(function (s) { return s.a; })
     .sort(function (a, b) { return byAbb[a].n < byAbb[b].n ? -1 : 1; });
 
-  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "PA", my: MY[MY.length - 1], sort: "error" };
+  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "US", my: MY[MY.length - 1], sort: "error" };
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -67,10 +67,11 @@
     m.top.setAttribute("href", "#" + p.id);
   }
 
-  // ---------- line chart (state trend) ----------
+  // ---------- line chart (trend of the selected place) ----------
+  // Each election is a column: hovering shows its numbers, clicking it moves the map to that year.
   function lineChart(box, series, opts) {
-    var W = Math.max(300, box.clientWidth), H = W < 520 ? 240 : 300;
-    var m = { t: 14, r: W < 520 ? 44 : 90, b: 28, l: 40 };
+    var W = Math.max(280, box.clientWidth), H = W < 420 ? 210 : 240;
+    var m = { t: 12, r: W < 520 ? 40 : 84, b: 26, l: 38 };
     box.innerHTML = "";
     var svg = el("svg", { width: W, height: H, role: "img", "aria-label": opts.label }, box);
     var x0 = YEARS[0], x1 = YEARS[YEARS.length - 1];
@@ -81,36 +82,57 @@
       el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g);
       el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, g).textContent = Math.round(v * 100) + "%";
     }
-    var step = W < 520 ? 12 : 8;
+    var step = W < 460 ? 12 : 8;
     YEARS.forEach(function (yr) {
       if ((yr - x0) % step === 0 || yr === x1)
-        el("text", { x: X(yr), y: H - 8, "text-anchor": "middle" }, g).textContent = yr;
+        el("text", { x: X(yr), y: H - 7, "text-anchor": "middle" }, g).textContent = yr;
     });
-    // highlighted year
-    el("line", { x1: X(opts.hi), x2: X(opts.hi), y1: m.t, y2: H - m.b, stroke: "#151515", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, svg);
+    // selected year
+    el("rect", { x: X(opts.hi) - 9, y: m.t, width: 18, height: H - m.t - m.b, fill: "#f2c230", opacity: 0.35 }, svg);
     var lastY = [];
     series.forEach(function (s) {
       var d = s.values.map(function (v, i) { return (i ? "L" : "M") + X(YEARS[i]).toFixed(1) + "," + Y(v).toFixed(1); }).join("");
       el("path", { d: d, fill: "none", stroke: s.color, "stroke-width": s.w || 2.6, "stroke-linejoin": "round" }, svg);
       s.values.forEach(function (v, i) {
-        var c = el("circle", { cx: X(YEARS[i]), cy: Y(v), r: YEARS[i] === opts.hi ? 5.5 : 3, fill: s.color, stroke: "#fff", "stroke-width": 1.2 }, svg);
-        c.addEventListener("mousemove", function (ev) { showTip("<b>" + YEARS[i] + "</b><br>" + s.name + ": " + pct(v), ev); });
-        c.addEventListener("mouseleave", hideTip);
+        el("circle", { cx: X(YEARS[i]), cy: Y(v), r: YEARS[i] === opts.hi ? 5 : 2.8, fill: s.color, stroke: "#fff", "stroke-width": 1.2 }, svg);
       });
       var ly = Y(s.values[s.values.length - 1]);
-      lastY.forEach(function (o) { if (Math.abs(o - ly) < 15) ly = o + (ly >= o ? 15 : -15); });
+      lastY.forEach(function (o) { if (Math.abs(o - ly) < 14) ly = o + (ly >= o ? 14 : -14); });
       lastY.push(ly);
-      el("text", { x: W - m.r + 8, y: ly + 4, "class": "lbl", fill: s.color, style: "fill:" + s.color }, svg)
+      el("text", { x: W - m.r + 7, y: ly + 4, "class": "lbl", style: "fill:" + s.color }, svg)
         .textContent = W < 520 ? s.short : s.name;
+    });
+    var colW = (W - m.l - m.r) / (YEARS.length - 1);
+    YEARS.forEach(function (yr, i) {
+      var hit = el("rect", { x: X(yr) - colW / 2, y: 0, width: colW, height: H, fill: "transparent", "class": "hit" }, svg);
+      hit.addEventListener("mousemove", function (ev) {
+        showTip("<b>" + yr + "</b>" + series.map(function (s) { return "<br>" + s.name + ": " + pct(s.values[i]); }).join("") +
+          (yr === opts.hi ? "" : "<br><span style='opacity:.75'>Click to show this year on the map</span>"), ev);
+      });
+      hit.addEventListener("mouseleave", hideTip);
+      hit.addEventListener("click", function () { hideTip(); opts.onYear(yr); });
     });
   }
 
   // ---------- VOTING TRENDS ----------
+  // The panel next to the map shows the whole country ("US") or the selected state.
+  var NAT = D.national.map(function (n) { return [n.D, n.R, n.O]; });
+  function place(a) { return a === "US" ? "United States" : byAbb[a].n; }
+  function series(a) { return a === "US" ? NAT : D.results[a]; }
+  function pick(a) { stopPlay(); state.st = a; drawTrends(); syncHash(); }
+
   var tmap = makeMap($("map"), function (a) {
     var r = res(a, state.year); if (!r) return byAbb[a].n;
     return "<b>" + byAbb[a].n + " \u00b7 " + state.year + "</b><br>Democrat " + pct(r[0]) + "<br>Republican " + pct(r[1]) +
-      (r[2] > 0.005 ? "<br>Other " + pct(r[2]) : "") + "<br>Margin: " + lead(r[0] - r[1]);
-  }, function (a) { state.st = a; drawTrends(); syncHash(); });
+      (r[2] > 0.005 ? "<br>Other " + pct(r[2]) : "") + "<br>Margin: " + lead(r[0] - r[1]) +
+      "<br><span style='opacity:.75'>" + (a === state.st ? "Click to go back to the US" : "Click to see its history") + "</span>";
+  }, function (a) {
+    pick(a === state.st ? "US" : a);
+    // on a phone the panel is below the map: bring its title into view
+    var p = $("st-panel"), top = p.getBoundingClientRect().top;
+    if (window.innerWidth < 900 && top > window.innerHeight - 160)
+      window.scrollBy({ top: top - window.innerHeight + 300, behavior: "smooth" });
+  });
 
   var slider = $("year");
   slider.min = 0; slider.max = YEARS.length - 1; slider.step = 1;
@@ -118,8 +140,11 @@
   slider.addEventListener("input", function () { stopPlay(); state.year = YEARS[+slider.value]; drawTrends(); syncHash(); });
 
   var sel = $("state-select");
-  NAMES.forEach(function (a) { var o = document.createElement("option"); o.value = a; o.textContent = byAbb[a].n; sel.appendChild(o); });
-  sel.addEventListener("change", function () { state.st = sel.value; drawTrends(); syncHash(); });
+  [["US", "United States"]].concat(NAMES.map(function (a) { return [a, byAbb[a].n]; })).forEach(function (o) {
+    var opt = document.createElement("option"); opt.value = o[0]; opt.textContent = o[1]; sel.appendChild(opt);
+  });
+  sel.addEventListener("change", function () { pick(sel.value); });
+  $("st-back").addEventListener("click", function () { pick("US"); });
 
   var timer = null;
   function stopPlay() { if (timer) { clearInterval(timer); timer = null; } $("play").innerHTML = ICON_PLAY; $("play").setAttribute("aria-label", "Play the elections in order"); }
@@ -140,7 +165,7 @@
 
   $("legend").innerHTML = '<span class="legend-title">Democratic share of the two-party vote</span>' +
     '<span class="ramp">' + RAMP.map(function (c) { return '<span style="background:' + c + '"></span>'; }).join("") + '</span>' +
-    '<span class="ramp-lab"><span>&lt;35% · Rep</span><span>50%</span><span>Dem · 65%+</span></span>';
+    '<span class="ramp-lab"><span>&lt;35% \u00b7 Rep</span><span>50%</span><span>Dem \u00b7 65%+</span></span>';
 
   function drawTrends() {
     var y = state.year, i = YEARS.indexOf(y);
@@ -153,30 +178,31 @@
       tmap.paths[s.a].setAttribute("fill", color2(r[0] / (r[0] + r[1])));
       if (r[0] > r[1]) dWon++; else rWon++;
     });
-    markSelected(tmap, state.st);
-    var n = D.national[i];
-    $("nat").innerHTML =
-      '<div class="barlab"><span class="d">Dem ' + pct(n.D) + '</span><span class="r">Rep ' + pct(n.R) + '</span></div>' +
-      '<div class="bar" role="img" aria-label="National popular vote ' + y + ': Democrat ' + pct(n.D) + ', Republican ' + pct(n.R) + ', other ' + pct(n.O) + '">' +
-      '<span class="d" style="width:' + n.D * 100 + '%"></span><span class="o" style="width:' + n.O * 100 + '%"></span><span class="r" style="width:' + n.R * 100 + '%"></span><span class="mid"></span></div>' +
-      '<dl class="kv"><dt>Other candidates</dt><dd>' + pct(n.O) + '</dd><dt>States won (incl. DC)</dt><dd><span style="color:var(--dem)">' + dWon + ' D</span> \u00b7 <span style="color:var(--rep)">' + rWon + ' R</span></dd></dl>';
-
-    // selected state
-    sel.value = state.st;
-    var S = state.st, r = res(S, y), all = D.results[S];
-    $("st-name").textContent = byAbb[S].n;
-    $("st-sum").innerHTML = "In " + y + ": Democrat " + pct(r[0]) + ", Republican " + pct(r[1]) + (r[2] > 0.005 ? ", other " + pct(r[2]) : "") +
-      " \u2014 <strong>" + (r[0] > r[1] ? "won by the Democrat" : "won by the Republican") + "</strong> (" + lead(r[0] - r[1]) + ").";
+    var S = state.st, isUS = S === "US", all = series(S), r = all[i];
+    markSelected(tmap, isUS ? null : S);
+    sel.value = S;
+    $("st-back").hidden = isUS;
+    $("st-name").textContent = place(S);
+    $("st-sub").innerHTML = (isUS ? "Popular vote" : "Result") + " in " + y + ": <strong>" +
+      (r[0] > r[1] ? "Democrat" : "Republican") + " " + lead(r[0] - r[1]).replace(/^[DR] /, "") + " pts</strong>" +
+      (isUS ? "<br>States won: <span style='color:var(--dem);font-weight:600'>" + dWon + " Democrat</span> \u00b7 <span style='color:var(--rep);font-weight:600'>" + rWon + " Republican</span> <span class='muted'>(incl. DC)</span>" : "");
+    $("st-bar").innerHTML =
+      '<div class="barlab"><span class="d">Dem ' + pct(r[0]) + '</span>' + (r[2] > 0.015 ? '<span class="o">Other ' + pct(r[2]) + '</span>' : '') + '<span class="r">Rep ' + pct(r[1]) + '</span></div>' +
+      '<div class="bar" role="img" aria-label="' + place(S) + ' ' + y + ': Democrat ' + pct(r[0]) + ', Republican ' + pct(r[1]) + ', other ' + pct(r[2]) + '">' +
+      '<span class="d" style="width:' + r[0] * 100 + '%"></span><span class="o" style="width:' + r[2] * 100 + '%"></span><span class="r" style="width:' + r[1] * 100 + '%"></span><span class="mid"></span></div>';
     var ymax = Math.max(0.8, Math.ceil(Math.max.apply(null, all.map(function (v) { return Math.max(v[0], v[1]); })) * 5) / 5);
     lineChart($("trend"), [
       { name: "Democrat", short: "D", color: "#1e4c9a", values: all.map(function (v) { return v[0]; }) },
       { name: "Republican", short: "R", color: "#d9382b", values: all.map(function (v) { return v[1]; }) },
       { name: "Other", short: "Oth", color: "#8a8a84", w: 2, values: all.map(function (v) { return v[2]; }) }
-    ], { ymax: ymax, hi: y, label: "Vote share by party in " + byAbb[S].n + ", 1976 to 2024" });
+    ], { ymax: ymax, hi: y, label: "Vote share by party in " + place(S) + ", 1976 to 2024",
+         onYear: function (yr) { stopPlay(); state.year = yr; drawTrends(); syncHash(); } });
     var flips = 0; for (var k = 1; k < all.length; k++) if ((all[k][0] > all[k][1]) !== (all[k - 1][0] > all[k - 1][1])) flips++;
     var dw = all.filter(function (v) { return v[0] > v[1]; }).length;
-    $("st-note").textContent = byAbb[S].n + " voted Democratic in " + dw + " of " + all.length + " elections and changed party " +
-      (flips === 0 ? "never" : flips === 1 ? "once" : flips + " times") + " since 1976.";
+    $("st-note").textContent = isUS
+      ? "Democrats won the national popular vote in " + dw + " of " + all.length + " elections since 1976. Tap a state on the map to see its history."
+      : place(S) + " voted Democratic in " + dw + " of " + all.length + " elections and changed party " +
+        (flips === 0 ? "never" : flips === 1 ? "once" : flips + " times") + " since 1976.";
   }
 
   // ---------- PREDICTIONS ----------
@@ -309,7 +335,7 @@
     var p = location.hash.replace(/^#/, "").split("/");
     var v = VIEWS.indexOf(p[0]) >= 0 ? p[0] : "overview";
     if (v === "trends") {
-      if (p[1] && byAbb[p[1].toUpperCase()]) state.st = p[1].toUpperCase();
+      if (p[1] && (byAbb[p[1].toUpperCase()] || p[1].toUpperCase() === "US")) state.st = p[1].toUpperCase();
       if (p[2] && YEARS.indexOf(+p[2]) >= 0) state.year = +p[2];
     }
     if (v === "predictions" && p[1] && MY.indexOf(+p[1]) >= 0) state.my = +p[1];
