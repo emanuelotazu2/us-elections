@@ -46,22 +46,26 @@ data-raw/
   1976-2024-president.csv  MIT Election Data + Science Lab, presidential results by state
   electoral_votes.csv      electoral votes by state, 2000–2024
 data-derived/           outputs of the R scripts (the CSVs are tracked; the .rda is not)
-publish.sh              renders and publishes on Cloudflare Pages
+build.sh                renders the page into site/
+site/                   the built dashboard: what Cloudflare Pages publishes (do not edit by hand)
 app/                    the previous Shiny version (https://edeleono.shinyapps.io/US-Elections-Project/)
 ```
 
 ## Build and publish
 
+This repository is the only source of the project, and Cloudflare Pages is connected to it:
+**every push to `main` publishes the `site/` folder** at <https://us-elections.emanuelotazu.com>.
+Cloudflare does not run R, so the page is built locally and `site/` is committed with each change.
+
 Requirements: R with `tidyverse` and `jsonlite`, and [Quarto](https://quarto.org).
 
 ```bash
-./publish.sh --no-deploy     # renders and builds _deploy/ (open _deploy/index.html)
-./publish.sh                 # same, then publishes on Cloudflare Pages (project "us-elections")
+./build.sh                   # renders index.qmd into site/ (preview: open site/index.html)
+git add -A && git commit -m "..." && git push   # publishes
 ```
 
-Publishing uses [wrangler](https://developers.cloudflare.com/workers/wrangler/) through `npx`; the first time on a
-computer run `npx wrangler login`. The custom domain and Cloudflare Web Analytics are set in the Cloudflare dashboard
-(Workers & Pages → us-elections).
+Cloudflare Pages settings (Workers & Pages → the project → Settings → Build): production branch `main`,
+no build command, build output directory `site`. The custom domain and Web Analytics are set there too.
 
 ## Rebuild the data (optional)
 
@@ -72,7 +76,7 @@ computer run `npx wrangler login`. The custom domain and Cloudflare Web Analytic
 2. `install.packages(c("tidycensus", "sf", "tigris"))`
 3. `Rscript analysis/01_predictions.R` (downloads census data and fits the models; reproduces 2000–2020 exactly)
 4. `Rscript R/map_paths.R` (only if the map shapes should change) and `Rscript R/og_image.R`
-5. `./publish.sh`
+5. `./build.sh`, then commit and push
 
 ## Data sources
 

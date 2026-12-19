@@ -6,7 +6,7 @@
 rsconnect/
 .Renviron
 .wrangler/
-_deploy/
+
 .quarto/
 index_files/
 # the big model output with geometries is not tracked; the small CSVs are
