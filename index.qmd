@@ -129,11 +129,7 @@ The relationships shown here are associations between state-level aggregates, **
 - Code, data and full method: [github.com/emanuelotazu2/us-elections](https://github.com/emanuelotazu2/us-elections).
 :::
 
-## About this project
-
-Built from a course project for Intermediate Data Science at Macalester College by Emanuel Deleon Otazu, Rylan Mueller and Brian Pryzby.
-Emanuel built the original Shiny app, cleaned the data and wrote the texts; this version is a rewrite as a fast static dashboard, updated with the 2024 election.
-More work at [emanuelotazu.com](https://emanuelotazu.com).
+<p class="small muted">By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Started as a class project at Macalester College with Rylan Mueller and Brian Pryzby.</p>
 
 <p class="small muted">References: MIT Election Data and Science Lab, Election Data. National Conference of State Legislatures, Election Administration at State and Local Levels.
 Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of Western Gender Discourses</em>. University of Minnesota Press.</p>

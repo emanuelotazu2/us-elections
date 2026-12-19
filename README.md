@@ -93,9 +93,6 @@ Electoral votes go to each state's statewide winner (Maine's and Nebraska's dist
 
 ## About
 
-Course project for Intermediate Data Science at Macalester College, by Emanuel Deleon Otazu,
-Rylan Mueller and Brian Pryzby. Emanuel created the Shiny app, organized the repository,
-did the data cleaning and wrote the project texts. This repository is a cleaned-up version of
-the original course repository; the dashboard was later rewritten as a static page and updated with the 2024 election.
+By Emanuel Otazu ([emanuelotazu.com](https://emanuelotazu.com)). Started as a class project at Macalester College with Rylan Mueller and Brian Pryzby.
 
 Released under the MIT License.
