@@ -252,3 +252,11 @@ details.more[hidden] { display: none; }
 .model-key b::after { content: " \00b7"; font-weight: 400; color: var(--muted); }
 .swing-note { font-size: .88rem; margin: .7rem 0 0; max-width: 34rem; border-left: 4px solid var(--yellow); padding-left: .7rem; }
 .swing-note[hidden] { display: none; }
+
+/* Back to portfolio (top of the page and footer) */
+.topnav { padding-top: .7rem; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 12px; border: 1px solid #d8d6cf;
+  border-radius: 999px; background: #fff; font-size: .85rem; font-weight: 500; color: var(--black); text-decoration: none; }
+@media (hover: hover) { .back:hover { border-color: var(--black); } }
+footer .back { color: var(--black); }
+

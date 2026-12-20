@@ -6,6 +6,24 @@
    County data (counties.json) loads the first time a county map is shown. */
 (function () {
   "use strict";
+  // "Back to portfolio" links: the portfolio links here with ?desde=es|pt|en (kept for the visit); no value means Spanish.
+  // Coming straight from emanuelotazu.com, the click goes back in history to the exact place the visitor left.
+  (function backLinks() {
+    var HOME = { es: "https://emanuelotazu.com/", pt: "https://emanuelotazu.com/pt/", en: "https://emanuelotazu.com/en/" };
+    var LABEL = { es: "Volver al portafolio", pt: "Voltar ao portf\u00f3lio", en: "Back to portfolio" };
+    var q = new URLSearchParams(location.search).get("desde"), lang = q && HOME[q] ? q : null;
+    try { if (lang) sessionStorage.setItem("desde", lang); else lang = sessionStorage.getItem("desde"); } catch (e) { /* storage blocked */ }
+    if (!HOME[lang]) lang = "es";
+    var fromPortfolio = false;
+    try { fromPortfolio = /^(www\.)?emanuelotazu\.com$/.test(new URL(document.referrer).hostname); } catch (e) { /* no referrer */ }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function (a) {
+      a.href = HOME[lang];
+      a.setAttribute("hreflang", lang);
+      var sp = a.querySelector("span"); if (sp) sp.textContent = LABEL[lang];
+      a.addEventListener("click", function (e) { if (fromPortfolio && history.length > 1) { e.preventDefault(); history.back(); } });
+    });
+  })();
+
   var D = JSON.parse(document.getElementById("site-data").textContent);
   var NS = "http://www.w3.org/2000/svg";
   var YEARS = D.years, MY = D.model_years;

@@ -46,6 +46,7 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
 <div id="tip" role="tooltip"></div>
 <header class="top">
   <div class="mondrian" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <nav class="wrap topnav" aria-label="Site"><a class="back" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a></nav>
   <div class="wrap head">
     <a class="brand" href="https://emanuelotazu.com">Emanuel Otazu<small>Data science &amp; social research</small></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
@@ -223,6 +224,7 @@ every result is an association between places, not a cause.
 </main>
 <footer>
   <div class="wrap">
+    <p><a class="back" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a></p>
     <p>Data: MIT Election Data and Science Lab; US Census Bureau; National Archives. Map and charts drawn in the browser, no tracking cookies.
     <a href="https://github.com/emanuelotazu2/us-elections">Code on GitHub</a> · <a href="https://emanuelotazu.com">emanuelotazu.com</a></p>
   </div>
