@@ -14,6 +14,13 @@ and charts are drawn in the browser from data prepared in R, so it loads instant
 checkboxes for choices, numbered sections and a single stamp-green accent (`#1f6b4f`) that belongs to no party.
 Red and blue are used only for the parties.
 
+**Languages.** English, Spanish and Portuguese, switched with EN | ES | PT without reloading. The first language comes
+from `?lang=` or the portfolio's `?desde=es|pt|en`, otherwise English. English lives in the page (`index.qmd`); the
+Spanish and Portuguese texts, and every text the script draws (legends, tooltips, notes), are in `i18n/{en,es,pt}.json`.
+After editing the English text, run `./build.sh` and then `python3 tools/i18n_extract.py`: it refreshes the English
+reference in `i18n/en.json` and lists any key the translations are missing. Numbers in translated text are
+`{placeholders}` filled from the same values as the English page.
+
 ## The dashboard
 
 | Tab | What it shows |
@@ -69,6 +76,8 @@ data-raw/
   county_factors.csv       race, education, urban share, median age and income by county, 2000–2024
 data-derived/           outputs of the R scripts (the CSVs are tracked; the .rda is not)
 build.sh                renders the page into site/
+i18n/                   translations (es, pt) and the English reference
+tools/i18n_extract.py   checks the translations against the page
 wrangler.jsonc          Cloudflare settings: publish site/ as static files
 site/                   the built dashboard: what Cloudflare publishes (do not edit by hand)
 app/                    the previous Shiny version (https://edeleono.shinyapps.io/US-Elections-Project/)

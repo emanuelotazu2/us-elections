@@ -31,7 +31,7 @@ button, select, input { font: inherit; color: inherit; }
   text-transform: uppercase; }
 .ballot-strip .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: .45rem; padding-bottom: .45rem; }
 .ballot-strip .strip-t { opacity: .7; text-align: right; }
-@media (max-width: 640px) { .ballot-strip .strip-t { display: none; } }
+@media (max-width: 760px) { .ballot-strip .strip-t { display: none; } }
 .top { border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 20; }
 .head { display: flex; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding-top: 1rem; padding-bottom: .15rem; }
 .brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 600; font-size: 1.12rem; text-decoration: none;
@@ -278,3 +278,15 @@ details.more[hidden] { display: none; }
 .ballot-strip .pbtn { background: transparent; border-color: rgba(255,255,255,.55); color: #fff; min-height: 30px; }
 @media (hover: hover) { .ballot-strip .pbtn:hover { background: #fff; border-color: #fff; color: var(--ink); } }
 
+
+/* Language switch: EN | ES | PT, in the top bar and in the footer */
+.ballot-strip .strip-r { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.langs { display: inline-flex; gap: 0; margin: 0; }
+.langs button { font: 500 .72rem var(--mono); letter-spacing: .06em; background: transparent; border: 1.5px solid var(--black);
+  color: var(--ink); padding: 0 .55rem; min-height: 30px; min-width: 36px; cursor: pointer; }
+.langs button + button { border-left: 0; }
+.langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ballot-strip .langs button { border-color: rgba(255,255,255,.55); color: #fff; }
+.ballot-strip .langs button[aria-pressed="true"] { background: #fff; border-color: #fff; color: var(--ink); }
+@media (hover: hover) { .langs button:not([aria-pressed="true"]):hover { background: var(--accent-soft); color: var(--ink); }
+  .ballot-strip .langs button:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.15); color: #fff; } }

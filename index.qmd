@@ -35,6 +35,10 @@ race_last <- round(100 * f("race")$r2[f("race")$year == yr_last]); both_last <- 
 cf <- function(m, y) floor(100 * cfit$r2[cfit$model == m & cfit$year == y] + 0.5)  # rounds like the page script
 tot_ses <- sum(f("ses")$missed); tot_race <- sum(f("race")$missed); n_el <- nrow(f("ses"))
 last_election <- max(d$years)
+# numbers the translated texts (i18n/es.json, pt.json) put in their {placeholders}
+vals <- list(ses_last = ses_last, ses_first = ses_first, yr_last = yr_last, yr_first = yr_first, race_last = race_last,
+             cf_ses = cf("ses", 2024), cf_race = cf("race", 2024), unexplained = 100 - both_last,
+             loo_lo = min(round(100 * f("ses")$r2_loo)), loo_hi = max(round(100 * f("ses")$r2_loo)))
 ```
 
 ```{r}
@@ -44,14 +48,14 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
 
 ```{=html}
 <div id="tip" role="tooltip"></div>
-<div class="ballot-strip"><div class="wrap"><a class="pbtn" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a><span class="strip-t">US presidential elections · 1976–2024 · 13 elections · 3,114 counties</span></div></div>
+<div class="ballot-strip"><div class="wrap"><a class="pbtn" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a><span class="strip-r"><span class="strip-t" data-i18n="strip">US presidential elections · 1976–2024 · 13 elections · 3,114 counties</span><span class="langs" role="group" aria-label="Language" data-i18n-attr="aria-label:langLabel"></span></span></div></div>
 <header class="top">
   <div class="wrap head">
-    <a class="brand" href="#overview" data-go="overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M5.5 11.5l4 4 7.5-9" fill="none" stroke="#1f6b4f" stroke-width="2.6"/></svg>US Elections<small>by Emanuel Otazu</small></a>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button id="tab-overview" role="tab" type="button" aria-controls="overview"><span class="n">01</span>Overview</button>
-      <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="n">02</span>Map</button>
-      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions"><span class="n">03</span><span class="l">What explains it</span><span class="s">Explain</span></button>
+    <a class="brand" href="#overview" data-go="overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M5.5 11.5l4 4 7.5-9" fill="none" stroke="#1f6b4f" stroke-width="2.6"/></svg>US Elections<small data-i18n="by">by Emanuel Otazu</small></a>
+    <nav class="tabs" role="tablist" aria-label="Sections" data-i18n-attr="aria-label:sections">
+      <button id="tab-overview" role="tab" type="button" aria-controls="overview"><span class="n">01</span><span data-i18n="tab1">Overview</span></button>
+      <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="n">02</span><span data-i18n="tab2">Map</span></button>
+      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions"><span class="n">03</span><span class="l" data-i18n="tab3">What explains it</span><span class="s" data-i18n="tab3s">Explain</span></button>
     </nav>
   </div>
 </header>
@@ -61,41 +65,43 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
 <!-- OVERVIEW ------------------------------------------------------------- -->
 ```{=html}
 <section id="overview" class="view" role="tabpanel" aria-labelledby="tab-overview">
-  <p class="kicker">01 · Overview</p>
-  <h1>How America votes, and what lines up with it</h1>
-  <p class="lead">Thirteen presidential elections, state by state and county by county, and a simple question:
+  <p class="kicker" data-i18n="ov.kicker">01 · Overview</p>
+  <h1 data-i18n="ov.h1">How America votes, and what lines up with it</h1>
+  <p class="lead" data-i18n="ov.lead">Thirteen presidential elections, state by state and county by county, and a simple question:
   which places vote which way, and why?</p>
-  <a class="hero-map" href="#trends" data-go="trends" aria-label="Open the interactive map of every election">
-    <svg id="map-hero" class="map" role="img" aria-label="Map of the 2024 result by state"></svg>
-    <span class="hero-cap"><b>2024.</b> Blue: Democratic, red: Republican. <span class="go">See every election &rarr;</span></span>
+  <a class="hero-map" href="#trends" data-go="trends" aria-label="Open the interactive map of every election" data-i18n-attr="aria-label:ov.heroAria">
+    <svg id="map-hero" class="map" role="img" aria-label="Map of the 2024 result by state" data-i18n-attr="aria-label:ov.heroMap"></svg>
+    <span class="hero-cap" data-i18n="ov.heroCap"><b>2024.</b> Blue: Democratic, red: Republican. <span class="go">See every election &rarr;</span></span>
   </a>
   <div class="cta">
-    <a class="btn primary big" href="#trends" data-go="trends">Explore the map</a>
-    <a class="link-more" href="#predictions" data-go="predictions">or see what explains it &rarr;</a>
+    <a class="btn primary big" href="#trends" data-go="trends" data-i18n="ov.cta">Explore the map</a>
+    <a class="link-more" href="#predictions" data-go="predictions" data-i18n="ov.more">or see what explains it &rarr;</a>
   </div>
 ```
 
-## Three things to know
+## Three things to know {#three data-i18n="ov.three"}
 
 ::: {.findings}
-::: {.finding}
+::: {.finding data-i18n="ov.f1"}
 [Most states switch]{.num}
 Only Minnesota and DC voted Democratic in all 13 elections; nine states, from Alaska to Wyoming, always voted Republican. Everyone else changed sides at least once.
 :::
-::: {.finding}
+::: {.finding data-i18n="ov.f2"}
 [Education beats race]{.num}
 College degrees, cities, age and income line up with `r ses_last`% of the differences between states in `r yr_last`, up from `r ses_first`% in `r yr_first`. Race and ethnicity alone: `r race_last`%.
 :::
-::: {.finding}
+::: {.finding data-i18n="ov.f3"}
 [Counties flipped]{.num}
 Across counties, race lined up with the vote more than education did until 2016. By 2024 education and cities had overtaken it, `r cf("ses", 2024)`% against `r cf("race", 2024)`%.
 :::
 :::
 
+::: {.caveat data-i18n="ov.caveat"}
 These are associations, not causes, and say nothing about how any individual votes. No model sees history, religion, local parties or campaigns,
 and even the education and race variables together leave `r 100 - both_last`% of the differences between states unexplained.
+:::
 
-<details class="more">
+<details class="more" data-i18n="ov.read">
 <summary>How to read the maps and models</summary>
 
 - **Colours** show the Democratic share of the two-party vote (Democrat + Republican): darker blue is more Democratic, darker red more Republican.
@@ -110,7 +116,7 @@ and even the education and race variables together leave `r 100 - both_last`% of
 - **Electoral votes** go to each state's statewide winner; Maine's and Nebraska's district splits are ignored, so totals can be off by one.
 </details>
 
-<details class="more">
+<details class="more" data-i18n="ov.race">
 <summary>Why look at race at all</summary>
 
 Racial and ethnic categories in census data are social, not biological, and do not fully capture how people identify themselves
@@ -119,7 +125,7 @@ and which groups each party has courted. That is why race is shown here next to 
 every result is an association between places, not a cause.
 </details>
 
-<details class="more" id="data">
+<details class="more" id="data" data-i18n="ov.data">
 <summary>Data and sources</summary>
 
 ::: {.sources}
@@ -139,44 +145,44 @@ every result is an association between places, not a cause.
 :::
 </details>
 
-<p class="small muted byline">By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Started as a class project at Macalester College with Rylan Mueller and Brian Pryzby.</p>
+<p class="small muted byline" data-i18n="ov.byline">By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Started as a class project at Macalester College with Rylan Mueller and Brian Pryzby.</p>
 
 ```{=html}
 </section>
 
 <!-- VOTING TRENDS -->
 <section id="trends" class="view" role="tabpanel" aria-labelledby="tab-trends" hidden>
-  <p class="kicker">02 · The map</p>
-  <h1>Who won where, 1976–2024</h1>
-  <p class="lead">Press play, or tap a state to see its history.</p>
+  <p class="kicker" data-i18n="mp.kicker">02 · The map</p>
+  <h1 data-i18n="mp.h1">Who won where, 1976–2024</h1>
+  <p class="lead" data-i18n="mp.lead">Press play, or tap a state to see its history.</p>
   <div class="controls">
     <span class="year-big" id="year-big" aria-live="polite"></span>
     <button class="play" id="play" type="button" aria-label="Play the elections in order"></button>
     <label class="slider"><span class="ticks" id="ticks" aria-hidden="true"></span>
-      <input type="range" id="year" aria-label="Election year"></label>
+      <input type="range" id="year" aria-label="Election year" data-i18n-attr="aria-label:yearAria"></label>
   </div>
   <div class="toggles">
-    <div class="tg"><span class="tg-lab" id="lvl-lab">Map by</span><div class="pills" id="lvl" role="group" aria-labelledby="lvl-lab"></div></div>
-    <div class="tg"><span class="tg-lab" id="mode-lab">Colour by</span><div class="pills" id="mode" role="group" aria-labelledby="mode-lab"></div></div>
+    <div class="tg"><span class="tg-lab" id="lvl-lab" data-i18n="mp.by">Map by</span><div class="pills" id="lvl" role="group" aria-labelledby="lvl-lab"></div></div>
+    <div class="tg"><span class="tg-lab" id="mode-lab" data-i18n="mp.colour">Colour by</span><div class="pills" id="mode" role="group" aria-labelledby="mode-lab"></div></div>
   </div>
   <div class="grid-map">
     <figure style="margin:0">
-      <svg class="map" id="map" role="img" aria-label="Map of the US by state"></svg>
-      <svg class="map comap" id="co-map" role="img" aria-label="Map of the US by county" hidden></svg>
-      <div class="co-loading" id="co-loading" hidden>Loading the county map…</div>
+      <svg class="map" id="map" role="img" aria-label="Map of the US by state" data-i18n-attr="aria-label:mp.mapSt"></svg>
+      <svg class="map comap" id="co-map" role="img" aria-label="Map of the US by county" data-i18n-attr="aria-label:mp.mapCo" hidden></svg>
+      <div class="co-loading" id="co-loading" data-i18n="loading" hidden>Loading the county map…</div>
       <div class="colegend" id="legend"></div>
       <p class="swing-note" id="swing-note" hidden></p>
       <p class="co-info" id="co-info" aria-live="polite" hidden></p>
     </figure>
     <aside class="panel" id="st-panel" aria-live="polite">
       <div class="st-top">
-        <button type="button" class="back" id="st-back" hidden>&larr; United States</button>
-        <label class="pick"><span class="sr">Choose a state</span><select id="state-select"></select></label>
+        <button type="button" class="back" id="st-back" data-i18n="mp.backUS" hidden>&larr; United States</button>
+        <label class="pick"><span class="sr" data-i18n="mp.choose">Choose a state</span><select id="state-select"></select></label>
       </div>
       <h2 id="st-name" class="st-name"></h2>
       <p class="st-sub" id="st-sub"></p>
       <div id="st-bar"></div>
-      <div class="key"><span><i style="background:#1e4c9a"></i>Democrat</span><span><i style="background:#d9382b"></i>Republican</span><span><i style="background:#8a8a84"></i>Other</span></div>
+      <div class="key" data-i18n="mp.key"><span><i style="background:#1e4c9a"></i>Democrat</span><span><i style="background:#d9382b"></i>Republican</span><span><i style="background:#8a8a84"></i>Other</span></div>
       <div class="chart" id="trend"></div>
       <p class="small muted" id="st-note"></p>
     </aside>
@@ -185,37 +191,37 @@ every result is an association between places, not a cause.
 
 <!-- PREDICTIONS -->
 <section id="predictions" class="view" role="tabpanel" aria-labelledby="tab-predictions" hidden>
-  <p class="kicker">03 · What explains the map</p>
-  <h1>Which characteristics line up with the vote?</h1>
-  <p class="lead">Three simple models try to predict every result. Here is how well each does, and where it goes wrong.</p>
-  <ul class="model-key">
+  <p class="kicker" data-i18n="ex.kicker">03 · What explains the map</p>
+  <h1 data-i18n="ex.h1">Which characteristics line up with the vote?</h1>
+  <p class="lead" data-i18n="ex.lead">Three simple models try to predict every result. Here is how well each does, and where it goes wrong.</p>
+  <ul class="model-key" data-i18n="ex.key">
     <li><b>Education, cities, age &amp; income</b> college degrees, urban share, median age and income</li>
     <li><b>Race &amp; ethnicity only</b> the share of each racial and ethnic group</li>
     <li><b>Both together</b> the four above, plus the Black, Hispanic and Asian shares</li>
   </ul>
   <div class="ex-head">
-    <h2>How much each explains</h2>
-    <div class="pills" id="ex-lvl" role="group" aria-label="States or counties"></div>
+    <h2 data-i18n="ex.how">How much each explains</h2>
+    <div class="pills" id="ex-lvl" role="group" aria-label="States or counties" data-i18n-attr="aria-label:ex.lvlAria"></div>
   </div>
   <div class="chart" id="fitchart"></div>
   <p class="small muted" id="fit-note"></p>
 
-  <h2>Where it goes wrong</h2>
+  <h2 data-i18n="ex.wrong">Where it goes wrong</h2>
   <div class="controls">
     <span class="year-big" id="pred-year"></span>
-    <div class="seg" id="pred-years" role="group" aria-label="Election year"></div>
+    <div class="seg" id="pred-years" role="group" aria-label="Election year" data-i18n-attr="aria-label:yearAria"></div>
   </div>
-  <div class="models" id="pred-models" role="group" aria-label="Model"></div>
+  <div class="models" id="pred-models" role="group" aria-label="Model" data-i18n-attr="aria-label:ex.modelAria"></div>
   <figure style="margin:0">
-    <svg class="map" id="map-err" role="img" aria-label="Map of the model's error by state"></svg>
-    <svg class="map comap" id="co-err" role="img" aria-label="Map of the model's error by county" hidden></svg>
-    <div class="co-loading" id="co-err-loading" hidden>Loading the county map…</div>
+    <svg class="map" id="map-err" role="img" aria-label="Map of the model's error by state" data-i18n-attr="aria-label:ex.errSt"></svg>
+    <svg class="map comap" id="co-err" role="img" aria-label="Map of the model's error by county" data-i18n-attr="aria-label:ex.errCo" hidden></svg>
+    <div class="co-loading" id="co-err-loading" data-i18n="loading" hidden>Loading the county map…</div>
     <div class="colegend" id="err-legend"></div>
     <p class="co-info" id="err-info" aria-live="polite"></p>
   </figure>
   <div class="stats" id="stats"></div>
   <details class="more" id="miss-box"><summary id="miss-sum">States called wrong</summary><div id="miss-table"></div></details>
-  <div class="note">
+  <div class="note" data-i18n="ex.note">
     <p><strong>What none of them sees:</strong> history, religion, region, local parties and campaigns. Where a whole region shares
     a colour on the map, one of those is at work. These are associations between places, not causes.</p>
   </div>
@@ -224,7 +230,8 @@ every result is an association between places, not a cause.
 <footer>
   <div class="wrap">
     <p><a class="pbtn" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a></p>
-    <p>Data: MIT Election Data and Science Lab; US Census Bureau; National Archives. Map and charts drawn in the browser, no tracking cookies.
+    <p class="langs" role="group" aria-label="Language" data-i18n-attr="aria-label:langLabel"></p>
+    <p data-i18n="foot">Data: MIT Election Data and Science Lab; US Census Bureau; National Archives. Map and charts drawn in the browser, no tracking cookies.
     <a href="https://github.com/emanuelotazu2/us-elections">Code on GitHub</a> · <a href="https://emanuelotazu.com">emanuelotazu.com</a></p>
   </div>
 </footer>
@@ -233,5 +240,12 @@ every result is an association between places, not a cause.
 ```{r}
 #| output: asis
 cat('<script type="application/json" id="site-data">', site_json(), '</script>\n', sep = "")
+# translations: English page text stays in the HTML; Spanish and Portuguese come from i18n/*.json
+i18n <- lapply(c(en = "en", es = "es", pt = "pt"), function(l) {
+  x <- jsonlite::fromJSON(file.path("i18n", paste0(l, ".json")), simplifyVector = FALSE)
+  if (l == "en") x[c("html", "attr")] <- NULL   # English is already in the page
+  x
+})
+cat('<script type="application/json" id="i18n">', jsonlite::toJSON(list(vals = vals, langs = i18n), auto_unbox = TRUE), '</script>\n', sep = "")
 cat("<script>\n", readLines("www/app.js"), "</script>\n", sep = "\n")
 ```
