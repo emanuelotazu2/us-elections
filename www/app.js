@@ -422,11 +422,8 @@
     press($("ex-lvl"), lvl); press($("pred-years"), y); press($("pred-models"), state.mm);
     $("pred-year").textContent = y;
     fitChart($("fitchart"));
-    var fs = fitOf(lvl, MY[0], "ses"), fr = fitOf(lvl, MY[0], "race"), ls = fitOf(lvl, MY[MY.length - 1], "ses"), lr = fitOf(lvl, MY[MY.length - 1], "race");
-    $("fit-note").textContent = "Share of the differences between " + lvl + "' margins that each model explains" +
-      (counties ? " (counties weighted by votes cast)" : "") + ". From " + MY[0] + " to " + MY[MY.length - 1] +
-      ", education, cities, age and income went from " + Math.round(fs.r2 * 100) + "% to " + Math.round(ls.r2 * 100) +
-      "%; race and ethnicity alone from " + Math.round(fr.r2 * 100) + "% to " + Math.round(lr.r2 * 100) + "%.";
+    $("fit-note").textContent = "Share of the differences between " + lvl + " each model explains" +
+      (counties ? ", counties weighted by votes cast" : "") + ". Click a year to map it.";
     Array.prototype.forEach.call($("pred-models").children, function (b) {
       var f = fitOf(lvl, y, b.value);
       b.querySelector(".mscore").textContent = f ? Math.round(f.r2 * 100) + "% explained" : "";
@@ -448,20 +445,22 @@
         if ((act > 0) !== (p > 0)) { misses.push({ a: r.abb, act: act, p: p }); emap.paths[r.abb].setAttribute("class", "miss"); }
       });
       for (var a in emap.paths) if (!seen[a]) { emap.paths[a].setAttribute("fill", "#ddd"); emap.paths[a].removeAttribute("class"); }
-      $("err-info").innerHTML = "Outlined: states whose winner the model calls wrong. DC is not in the state models.";
+      $("err-info").innerHTML = "Outlined: winner called wrong. <span class='muted'>DC is not in the models.</span>";
       $("stats").innerHTML =
         "<div><b>" + (rows.length - misses.length) + " of " + rows.length + "</b><span>states called correctly</span></div>" +
-        "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences explained (" + Math.round(f.r2_loo * 100) + "% predicting each state from the other 49)</span></div>" +
-        "<div><b>D " + pD + " \u00b7 R " + pR + "</b><span>predicted electoral votes (actual: D " + aD + " \u00b7 R " + aR + ")</span></div>";
+        "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences explained</span></div>" +
+        "<div><b>D " + pD + " \u00b7 R " + pR + "</b><span>predicted electoral votes (actual " + aD + "\u2013" + aR + ")</span></div>";
       misses.sort(function (p, q) { return byAbb[p.a].n < byAbb[q.a].n ? -1 : 1; });
-      $("miss-table").innerHTML = misses.length ? '<table class="miss"><caption>States called wrong in ' + y + "</caption><thead><tr><th>State</th><th>Actual</th><th>Predicted</th></tr></thead><tbody>" +
+      $("miss-box").hidden = !misses.length;
+      $("miss-sum").textContent = "The " + misses.length + (misses.length === 1 ? " state" : " states") + " it called wrong";
+      $("miss-table").innerHTML = misses.length ? '<table class="miss"><thead><tr><th>State</th><th>Actual</th><th>Predicted</th></tr></thead><tbody>' +
         misses.map(function (x) { return "<tr><td>" + byAbb[x.a].n + "</td><td>" + lead(x.act) + "</td><td>" + lead(x.p) + "</td></tr>"; }).join("") + "</tbody></table>"
         : "<p>The model calls every state right in " + y + ".</p>";
     } else {
-      $("miss-table").innerHTML = "";
+      $("miss-box").hidden = true;
       $("stats").innerHTML =
         "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences between county margins explained</span></div>" +
-        "<div><b>" + Math.round(f.r2_loo * 100) + "%</b><span>when each county is predicted from all the others</span></div>" +
+        "<div><b>" + Math.round(f.r2_loo * 100) + "%</b><span>out of sample (each county predicted from the others)</span></div>" +
         "<div><b>" + Math.round(f.votes_right * 100) + "%</b><span>of votes cast in counties whose winner it gets right</span></div>";
       ensureCountyErr(function () {
         if (state.elvl !== "counties") return;
@@ -471,7 +470,7 @@
           p.setAttribute("fill", d === null || q === null ? "#ddd" : colorS(q - (d - r)));
         });
         var q = state.ei !== null ? cv(pr, state.ei) : null;
-        $("err-info").innerHTML = state.ei !== null ? countyLine(state.ei, yy) + (q !== null ? "<br>Predicted margin: " + lead(q) : "") : "Blue: the county voted more Republican than the model expected; red: more Democratic. " +
+        $("err-info").innerHTML = state.ei !== null ? countyLine(state.ei, yy) + (q !== null ? "<br>Predicted margin: " + lead(q) : "") :
           "<span class='muted'>" + (finePointer ? "Hover over" : "Tap") + " a county for its numbers.</span>";
       });
     }

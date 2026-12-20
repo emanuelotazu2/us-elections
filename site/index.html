@@ -294,6 +294,24 @@ table.miss th, table.miss td { text-align: left; padding: .3rem 1.2rem .3rem 0; 
 table.miss th { font-weight: 600; font-size: .8rem; color: var(--muted); }
 @media (max-width: 560px) { .toggles .seg { flex: 1; grid-auto-columns: 1fr; } .toggles .seg button { padding: .4rem .3rem; } .since { display: none; } }
 
+
+/* Reading: findings as short headlines, folded detail, model key */
+.finding .num { font-size: 1.45rem; }
+.finding p, .finding { font-size: .95rem; }
+details.more { border-top: 2px solid var(--black); padding: .2rem 0; max-width: 46rem; }
+details.more:last-of-type { border-bottom: 2px solid var(--black); }
+details.more + details.more { border-top-width: 1px; }
+details.more summary { cursor: pointer; font-weight: 600; padding: .7rem 0; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: "+"; font-weight: 400; font-size: 1.3rem; line-height: 1; }
+details.more[open] summary::after { content: "\2212"; }
+details.more > :not(summary) { font-size: .92rem; }
+details.more[hidden] { display: none; }
+#miss-box { margin-top: 1rem; }
+.byline { margin-top: 2rem; }
+.model-key { list-style: none; padding: 0; margin: 0 0 1.4rem; display: grid; gap: .35rem; font-size: .92rem; max-width: 46rem; }
+.model-key b { margin-right: .4rem; }
+.model-key b::after { content: " \00b7"; font-weight: 400; color: var(--muted); }
 </style>
 <div id="tip" role="tooltip"></div>
 <header class="top">
@@ -311,76 +329,67 @@ table.miss th { font-weight: 600; font-size: .8rem; color: var(--muted); }
 <!-- OVERVIEW ------------------------------------------------------------- -->
 <section id="overview" class="view" role="tabpanel" aria-labelledby="tab-overview">
   <p class="kicker">US presidential elections · 1976–2024</p>
-  <h1>How each state votes, and what lines up with it</h1>
-  <p class="lead">Every four years, the president of the United States is chosen state by state through the Electoral College.
-  This dashboard follows how each of the 50 states and DC voted in the 13 elections from 1976 to 2024, and asks which state
-  characteristics line up with the differences between them: education, cities, age, income, or racial and ethnic makeup.</p>
+  <h1>How America votes, and what lines up with it</h1>
+  <p class="lead">Thirteen presidential elections, state by state and county by county, and a simple question:
+  which places vote which way, and why?</p>
   <a class="hero-map" href="#trends" data-go="trends" aria-label="Open the interactive map of every election">
     <svg id="map-hero" class="map" role="img" aria-label="Map of the 2024 result by state"></svg>
-    <span class="hero-cap"><b>2024 result by state.</b> Blue: Democratic, red: Republican. <span class="go">Explore all 13 elections →</span></span>
+    <span class="hero-cap"><b>2024.</b> Blue: Democratic, red: Republican. <span class="go">See every election →</span></span>
   </a>
   <div class="cta">
     <a class="btn primary big" href="#trends" data-go="trends">Explore the map</a>
-    <a class="link-more" href="#predictions" data-go="predictions">or see what explains the map →</a>
+    <a class="link-more" href="#predictions" data-go="predictions">or see what explains it →</a>
   </div>
+<h2 id="three-things-to-know">Three things to know</h2>
 <div class="findings">
 <div class="finding">
-<p><span class="num">California</span> Republican in every election from 1976 to 1988, Democratic in every one since 1992. Virginia and Colorado turned Democratic in 2008; Ohio, Florida and Iowa moved the other way.</p>
+<p><span class="num">Most states switch</span> Only Minnesota and DC voted Democratic in all 13 elections; nine states, from Alaska to Wyoming, always voted Republican. Everyone else changed sides at least once.</p>
 </div>
 <div class="finding">
-<p><span class="num">58–72%</span> of the differences between states’ margins line up with education, cities, age and income (2000–2024), without any race variable.</p>
+<p><span class="num">Education beats race</span> College degrees, cities, age and income line up with 72% of the differences between states in 2024, up from 58% in 2000. Race and ethnicity alone: 46%.</p>
 </div>
 <div class="finding">
-<p><span class="num">41–55%</span> with racial and ethnic makeup alone, a fit that rests on a few states with an unusual makeup. No model sees history, religion or campaigns.</p>
+<p><span class="num">Counties flipped</span> Across counties, race lined up with the vote more than education did until 2016. By 2024 education and cities had overtaken it, 58% against 48%.</p>
 </div>
 </div>
-<div class="cols">
-<div>
-<h2 id="two-questions">Two questions</h2>
-<ol type="1">
-<li><strong>How have party preferences changed, state by state and county by county?</strong> The <em>Map</em> tab shows every state’s result from 1976 to 2024 and every county’s from 2000, on one map you can play through time. It can also show how each place moved since the previous election, and the history of any state you pick.</li>
-<li><strong>Which characteristics line up with how places vote?</strong> The <em>What explains it</em> tab compares three simple models for each election from 2000 to 2024: one with education, cities, age and income, one with racial and ethnic makeup only, and one with both. A chart shows how much each explains, for states and for counties, and a map shows where each goes wrong.</li>
-</ol>
-<h2 id="what-we-found">What we found</h2>
+<p>These are associations, not causes, and say nothing about how any individual votes. No model sees history, religion, local parties or campaigns, and even the education and race variables together leave 22% of the differences between states unexplained.</p>
+<details class="more">
+<summary>
+How to read the maps and models
+</summary>
 <ul>
-<li>Party preferences by state changed a lot. Minnesota (and DC) voted Democratic in all 13 elections; Alaska, Idaho, Kansas, Nebraska, North Dakota, Oklahoma, South Dakota, Utah and Wyoming voted Republican in all of them. Most other states changed sides at least once.</li>
-<li>Education and cities line up with the map better than race does. The model with college education, urban share, median age and income, and no race variable, explains more of the differences between states (58–72% against 41–55%) and calls fewer states wrong: 51 wrong calls across the 7 elections, against 80. In 2024 it gets 47 of 50 states right.</li>
-<li>Its fit grows over time, from 58% in 2000 to 72% in 2024, as the college divide became one of the clearest lines in American politics.</li>
-<li>The race-only model expects mostly white states to vote Republican and diverse states to vote Democratic. It misses the Democratic lean of New England, and its fit depends on a few states with an unusual makeup such as Hawaii.</li>
-<li>Counties tell a more nuanced story. Weighting each county by its votes, race and ethnicity explained more than education, cities, age and income until 2016 (41% against 27% in 2000), largely because of the rural Black Belt of the South; by 2024 the order had flipped (48% against 58%).</li>
-<li>No model explains everything: even combined (63–81% of state differences, 69% of county differences in 2024), they cannot see history, religion, region, local parties or campaigns.</li>
+<li><strong>Colours</strong> show the Democratic share of the two-party vote (Democrat + Republican): darker blue is more Democratic, darker red more Republican.</li>
+<li><strong>Margin</strong> is the Democratic share minus the Republican share, in points: D +5 means the Democrat won by 5.</li>
+<li><strong>Shift</strong> is the change in margin since the previous election.</li>
+<li><strong>The three models</strong> are linear regressions fitted for each election, across the 50 states and across counties (counties weighted by votes cast): <em>education, cities, age &amp; income</em> uses the share of adults with a college degree, the urban share, median age and median household income; <em>race &amp; ethnicity only</em> uses the shares of White, Black, American Indian and Alaska Native, Asian, Pacific Islander, multiracial and Hispanic residents (the project’s original model); <em>both</em> adds the Black, Hispanic and Asian shares to the first four.</li>
+<li><strong>Checked out of sample</strong>: predicting each state from the other 49, the education model still explains 46–62% of the differences. The race-only model does not hold up, because its fit depends on a few unusual states such as Hawaii.</li>
+<li><strong>Electoral votes</strong> go to each state’s statewide winner; Maine’s and Nebraska’s district splits are ignored, so totals can be off by one.</li>
 </ul>
-</div>
-<div>
-<h2 id="how-to-read-it">How to read it</h2>
-<ul>
-<li><strong>Maps</strong> colour each state by the Democratic share of the two-party vote (Democrat + Republican). Darker blue is more Democratic, darker red more Republican.</li>
-<li><strong>Margin</strong> is the Democratic share minus the Republican share of all votes, in percentage points (D +5 means the Democrat won by 5 points).</li>
-<li><strong>Predicted</strong> shares come from linear regressions fitted for each election across the 50 states (each party’s vote share on the state’s characteristics): <em>education, cities, age &amp; income</em> uses the share of adults with a college degree, the share living in urban areas, median age and median household income; <em>race &amp; ethnicity only</em> uses the shares of White, Black, American Indian and Alaska Native, Asian, Native Hawaiian and Pacific Islander, multiracial and Hispanic residents (the project’s original model); <em>both</em> adds the Black, Hispanic and Asian shares to the first four.</li>
-<li><strong>Checked out of sample</strong>: predicting each state from the other 49, the education, cities, age &amp; income model still explains 46–62% of the differences. The race-only model does not hold up, because its fit depends on a few unusual states.</li>
-<li>Electoral votes give each state’s votes to its statewide winner. Maine and Nebraska can split theirs by district; that is ignored here, so totals can differ by one vote from the official count.</li>
-</ul>
-<h2 id="why-look-at-race-at-all">Why look at race at all</h2>
-<p>Racial and ethnic categories in census data are social, not biological, and do not fully capture how people identify themselves (Oyěwùmí, 1997). Their link with voting comes from history: the parties’ realignment after the civil rights era, immigration, and which groups each party has courted. That is why race is shown here next to other state characteristics, not on its own. All the relationships are associations between state totals, <strong>not causes</strong>, and say nothing about how any individual votes.</p>
-</div>
-</div>
-<h2 id="data">Data and method</h2>
+</details>
+<details class="more">
+<summary>
+Why look at race at all
+</summary>
+Racial and ethnic categories in census data are social, not biological, and do not fully capture how people identify themselves (Oyěwùmí, 1997). Their link with voting comes from history: the parties’ realignment after the civil rights era, immigration, and which groups each party has courted. That is why race is shown here next to other characteristics, not on its own, and why every result is an association between places, not a cause.
+</details>
+<details class="more" id="data">
+<summary>
+Data and sources
+</summary>
 <div class="sources">
 <ul>
-<li><strong>Election results</strong>: MIT Election Data and Science Lab, <em>U.S. President 1976–2024</em>, Harvard Dataverse, <a href="https://doi.org/10.7910/DVN/42MVDX">doi:10.7910/DVN/42MVDX</a> (version 10.1, CC0). Official state-level returns for every candidate.</li>
-<li><strong>Race and ethnicity</strong>: US Census Bureau through the <a href="https://walker-data.com/tidycensus/">tidycensus</a> R package. 2000 and 2020: decennial census; 2008, 2012, 2016 and 2024: American Community Survey 1-year estimates (tables B02001 and B03001); 2004 uses the 2000 census.</li>
-<li><strong>Education, age and income</strong>: 2000 census (2000 and 2004) and American Community Survey 1-year estimates (tables B15002, B01002, B19013; 2020 uses 2019, the last standard 1-year release before it). <strong>Urban share</strong>: decennial census of 2000, 2010 or 2020, the closest to each election.</li>
-<li><strong>County results</strong>: MIT Election Data and Science Lab, <em>County Presidential Election Returns 2000–2024</em>, Harvard Dataverse, <a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a> (CC0). <strong>County characteristics</strong>: 2000 census and American Community Survey 5-year estimates (2005–2009 for 2008 up to 2020–2024 for 2024), with the urban share of the closest census.</li>
-<li><strong>Electoral votes</strong>: <a href="https://www.archives.gov/electoral-college">National Archives</a>, allocation by state for each election.</li>
-<li><strong>Map</strong>: US Census Bureau cartographic boundary file of states (1:20,000,000), with Alaska and Hawaii moved for display.</li>
+<li><strong>State results</strong>: MIT Election Data and Science Lab, <em>U.S. President 1976–2024</em>, Harvard Dataverse, <a href="https://doi.org/10.7910/DVN/42MVDX">doi:10.7910/DVN/42MVDX</a> (version 10.1, CC0).</li>
+<li><strong>County results</strong>: MIT Election Data and Science Lab, <em>County Presidential Election Returns 2000–2024</em>, Harvard Dataverse, <a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a> (CC0). Alaska reports by election district and is shown as one unit.</li>
+<li><strong>State characteristics</strong>: US Census Bureau via <a href="https://walker-data.com/tidycensus/">tidycensus</a>: decennial census (2000, 2020) and American Community Survey 1-year estimates (tables B02001, B03001, B15002, B01002, B19013); 2004 uses the 2000 census and 2020 uses 2019. Urban share from the closest decennial census.</li>
+<li><strong>County characteristics</strong>: 2000 census and American Community Survey 5-year estimates (2005–2009 up to 2020–2024). Connecticut 2024 uses 2017–2021, the last release by county.</li>
+<li><strong>Electoral votes</strong>: <a href="https://www.archives.gov/electoral-college">National Archives</a>. <strong>Maps</strong>: US Census Bureau cartographic boundary files.</li>
 <li>Code, data and full method: <a href="https://github.com/emanuelotazu2/us-elections">github.com/emanuelotazu2/us-elections</a>.</li>
+<li>References: MIT Election Data and Science Lab, <em>Election Data</em>; National Conference of State Legislatures, <em>Election Administration at State and Local Levels</em>; Oyěwùmí, O. (1997), <em>The Invention of Women</em>, University of Minnesota Press.</li>
 </ul>
 </div>
-<p class="small muted">
+</details>
+<p class="small muted byline">
 By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Started as a class project at Macalester College with Rylan Mueller and Brian Pryzby.
-</p>
-<p class="small muted">
-References: MIT Election Data and Science Lab, Election Data. National Conference of State Legislatures, Election Administration at State and Local Levels. Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of Western Gender Discourses</em>. University of Minnesota Press.
 </p>
 </section>
 
@@ -388,8 +397,7 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
 <section id="trends" class="view" role="tabpanel" aria-labelledby="tab-trends" hidden="">
   <p class="kicker">The map</p>
   <h1>Who won where, 1976–2024</h1>
-  <p class="lead">States since 1976, counties since 2000. Press play, switch to counties, or show how each place moved since the previous
-  election. Tap a state to see its history, or a year on its chart to jump there.</p>
+  <p class="lead">Press play, or tap a state to see its history.</p>
   <div class="controls">
     <span class="year-big" id="year-big" aria-live="polite"></span>
     <button class="play" id="play" type="button" aria-label="Play the elections in order"></button>
@@ -421,18 +429,20 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
       <p class="small muted" id="st-note"></p>
     </aside>
   </div>
-  <p class="small muted map-src">County results: MIT Election Data and Science Lab, <em>County Presidential Election Returns 2000–2024</em>
-  (<a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a>). Alaska reports by election district and is shown as one unit.</p>
 </section>
 
 <!-- PREDICTIONS -->
 <section id="predictions" class="view" role="tabpanel" aria-labelledby="tab-predictions" hidden="">
   <p class="kicker">What explains the map</p>
   <h1>Which characteristics line up with the vote?</h1>
-  <p class="lead">For each election, three simple models predict every state's and every county's result from its characteristics:
-  education, cities, age and income; race and ethnicity only; or both. The chart shows how much each one explains; the map, where it goes wrong.</p>
+  <p class="lead">Three simple models try to predict every result. Here is how well each does, and where it goes wrong.</p>
+  <ul class="model-key">
+    <li><b>Education, cities, age &amp; income</b> college degrees, urban share, median age and income</li>
+    <li><b>Race &amp; ethnicity only</b> the share of each racial and ethnic group</li>
+    <li><b>Both together</b> the four above, plus the Black, Hispanic and Asian shares</li>
+  </ul>
   <div class="ex-head">
-    <h2>How much each model explains</h2>
+    <h2>How much each explains</h2>
     <div class="seg" id="ex-lvl" role="group" aria-label="States or counties"></div>
   </div>
   <div class="chart" id="fitchart"></div>
@@ -452,13 +462,10 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
     <p class="co-info" id="err-info" aria-live="polite"></p>
   </figure>
   <div class="stats" id="stats"></div>
-  <div id="miss-table"></div>
+  <details class="more" id="miss-box"><summary id="miss-sum">States called wrong</summary><div id="miss-table"></div></details>
   <div class="note">
-    <p><strong>What none of them sees.</strong> History, religion, region, local parties and campaigns. Where a whole region shares a colour
-    on the map, one of those is at work. Race alone usually misses the most: Vermont and West Virginia have a very similar racial makeup
-    and vote in opposite directions.</p>
-    <p class="small muted">DC is not in the state models. Counties are weighted by the votes cast in them, so a county of 500 voters does not count
-    as much as one of five million. For 2024, Connecticut's county characteristics come from the 2017–2021 survey, the last one published by county.</p>
+    <p><strong>What none of them sees:</strong> history, religion, region, local parties and campaigns. Where a whole region shares
+    a colour on the map, one of those is at work. These are associations between places, not causes.</p>
   </div>
 </section>
 </main>
@@ -895,11 +902,8 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
     press($("ex-lvl"), lvl); press($("pred-years"), y); press($("pred-models"), state.mm);
     $("pred-year").textContent = y;
     fitChart($("fitchart"));
-    var fs = fitOf(lvl, MY[0], "ses"), fr = fitOf(lvl, MY[0], "race"), ls = fitOf(lvl, MY[MY.length - 1], "ses"), lr = fitOf(lvl, MY[MY.length - 1], "race");
-    $("fit-note").textContent = "Share of the differences between " + lvl + "' margins that each model explains" +
-      (counties ? " (counties weighted by votes cast)" : "") + ". From " + MY[0] + " to " + MY[MY.length - 1] +
-      ", education, cities, age and income went from " + Math.round(fs.r2 * 100) + "% to " + Math.round(ls.r2 * 100) +
-      "%; race and ethnicity alone from " + Math.round(fr.r2 * 100) + "% to " + Math.round(lr.r2 * 100) + "%.";
+    $("fit-note").textContent = "Share of the differences between " + lvl + " each model explains" +
+      (counties ? ", counties weighted by votes cast" : "") + ". Click a year to map it.";
     Array.prototype.forEach.call($("pred-models").children, function (b) {
       var f = fitOf(lvl, y, b.value);
       b.querySelector(".mscore").textContent = f ? Math.round(f.r2 * 100) + "% explained" : "";
@@ -921,20 +925,22 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
         if ((act > 0) !== (p > 0)) { misses.push({ a: r.abb, act: act, p: p }); emap.paths[r.abb].setAttribute("class", "miss"); }
       });
       for (var a in emap.paths) if (!seen[a]) { emap.paths[a].setAttribute("fill", "#ddd"); emap.paths[a].removeAttribute("class"); }
-      $("err-info").innerHTML = "Outlined: states whose winner the model calls wrong. DC is not in the state models.";
+      $("err-info").innerHTML = "Outlined: winner called wrong. <span class='muted'>DC is not in the models.</span>";
       $("stats").innerHTML =
         "<div><b>" + (rows.length - misses.length) + " of " + rows.length + "</b><span>states called correctly</span></div>" +
-        "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences explained (" + Math.round(f.r2_loo * 100) + "% predicting each state from the other 49)</span></div>" +
-        "<div><b>D " + pD + " \u00b7 R " + pR + "</b><span>predicted electoral votes (actual: D " + aD + " \u00b7 R " + aR + ")</span></div>";
+        "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences explained</span></div>" +
+        "<div><b>D " + pD + " \u00b7 R " + pR + "</b><span>predicted electoral votes (actual " + aD + "\u2013" + aR + ")</span></div>";
       misses.sort(function (p, q) { return byAbb[p.a].n < byAbb[q.a].n ? -1 : 1; });
-      $("miss-table").innerHTML = misses.length ? '<table class="miss"><caption>States called wrong in ' + y + "</caption><thead><tr><th>State</th><th>Actual</th><th>Predicted</th></tr></thead><tbody>" +
+      $("miss-box").hidden = !misses.length;
+      $("miss-sum").textContent = "The " + misses.length + (misses.length === 1 ? " state" : " states") + " it called wrong";
+      $("miss-table").innerHTML = misses.length ? '<table class="miss"><thead><tr><th>State</th><th>Actual</th><th>Predicted</th></tr></thead><tbody>' +
         misses.map(function (x) { return "<tr><td>" + byAbb[x.a].n + "</td><td>" + lead(x.act) + "</td><td>" + lead(x.p) + "</td></tr>"; }).join("") + "</tbody></table>"
         : "<p>The model calls every state right in " + y + ".</p>";
     } else {
-      $("miss-table").innerHTML = "";
+      $("miss-box").hidden = true;
       $("stats").innerHTML =
         "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences between county margins explained</span></div>" +
-        "<div><b>" + Math.round(f.r2_loo * 100) + "%</b><span>when each county is predicted from all the others</span></div>" +
+        "<div><b>" + Math.round(f.r2_loo * 100) + "%</b><span>out of sample (each county predicted from the others)</span></div>" +
         "<div><b>" + Math.round(f.votes_right * 100) + "%</b><span>of votes cast in counties whose winner it gets right</span></div>";
       ensureCountyErr(function () {
         if (state.elvl !== "counties") return;
@@ -944,7 +950,7 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
           p.setAttribute("fill", d === null || q === null ? "#ddd" : colorS(q - (d - r)));
         });
         var q = state.ei !== null ? cv(pr, state.ei) : null;
-        $("err-info").innerHTML = state.ei !== null ? countyLine(state.ei, yy) + (q !== null ? "<br>Predicted margin: " + lead(q) : "") : "Blue: the county voted more Republican than the model expected; red: more Democratic. " +
+        $("err-info").innerHTML = state.ei !== null ? countyLine(state.ei, yy) + (q !== null ? "<br>Predicted margin: " + lead(q) : "") :
           "<span class='muted'>" + (finePointer ? "Hover over" : "Tap") + " a county for its numbers.</span>";
       });
     }
