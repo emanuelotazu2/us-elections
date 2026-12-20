@@ -29,9 +29,9 @@ button, select, input { font: inherit; color: inherit; }
 /* Header: a Mondrian strip and the tabs */
 .ballot-strip { background: var(--black); color: #fff; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em;
   text-transform: uppercase; }
-.ballot-strip .wrap { display: flex; justify-content: space-between; gap: 1rem; padding-top: .35rem; padding-bottom: .35rem; }
-.ballot-strip span + span { opacity: .7; }
-@media (max-width: 640px) { .ballot-strip span + span { display: none; } }
+.ballot-strip .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: .45rem; padding-bottom: .45rem; }
+.ballot-strip .strip-t { opacity: .7; text-align: right; }
+@media (max-width: 640px) { .ballot-strip .strip-t { display: none; } }
 .top { border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 20; }
 .head { display: flex; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding-top: 1rem; padding-bottom: .15rem; }
 .brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 600; font-size: 1.12rem; text-decoration: none;
@@ -269,10 +269,12 @@ details.more[hidden] { display: none; }
 .swing-note[hidden] { display: none; }
 
 /* Back to portfolio (top of the page and footer) */
-/* Back to the portfolio: one short link in the sticky header, next to the brand */
-.home { display: inline-flex; align-items: center; gap: 5px; padding-bottom: .6rem; font-size: .85rem; font-weight: 500;
-  color: var(--muted); text-decoration: none; white-space: nowrap; }
-.home::before { content: ""; width: 1px; height: 1.1em; background: var(--line); margin-right: .55rem; }
-@media (hover: hover) { .home:hover { color: var(--accent); } }
-@media (max-width: 640px) { .home { margin-left: auto; } .home::before { display: none; } }
+/* Back to the portfolio: same place and words as the other projects (top-left of the top bar, and in the footer),
+   drawn as a ballot-style box */
+.pbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1.5px solid var(--black);
+  background: #fff; color: var(--ink); font: 500 .74rem var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .pbtn:hover { background: var(--accent); border-color: var(--accent); color: #fff; } }
+.ballot-strip .pbtn { background: transparent; border-color: rgba(255,255,255,.55); color: #fff; min-height: 30px; }
+@media (hover: hover) { .ballot-strip .pbtn:hover { background: #fff; border-color: #fff; color: var(--ink); } }
 

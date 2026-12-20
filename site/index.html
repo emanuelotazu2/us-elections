@@ -97,9 +97,9 @@ button, select, input { font: inherit; color: inherit; }
 /* Header: a Mondrian strip and the tabs */
 .ballot-strip { background: var(--black); color: #fff; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em;
   text-transform: uppercase; }
-.ballot-strip .wrap { display: flex; justify-content: space-between; gap: 1rem; padding-top: .35rem; padding-bottom: .35rem; }
-.ballot-strip span + span { opacity: .7; }
-@media (max-width: 640px) { .ballot-strip span + span { display: none; } }
+.ballot-strip .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: .45rem; padding-bottom: .45rem; }
+.ballot-strip .strip-t { opacity: .7; text-align: right; }
+@media (max-width: 640px) { .ballot-strip .strip-t { display: none; } }
 .top { border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 20; }
 .head { display: flex; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding-top: 1rem; padding-bottom: .15rem; }
 .brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 600; font-size: 1.12rem; text-decoration: none;
@@ -337,20 +337,21 @@ details.more[hidden] { display: none; }
 .swing-note[hidden] { display: none; }
 
 /* Back to portfolio (top of the page and footer) */
-/* Back to the portfolio: one short link in the sticky header, next to the brand */
-.home { display: inline-flex; align-items: center; gap: 5px; padding-bottom: .6rem; font-size: .85rem; font-weight: 500;
-  color: var(--muted); text-decoration: none; white-space: nowrap; }
-.home::before { content: ""; width: 1px; height: 1.1em; background: var(--line); margin-right: .55rem; }
-@media (hover: hover) { .home:hover { color: var(--accent); } }
-@media (max-width: 640px) { .home { margin-left: auto; } .home::before { display: none; } }
+/* Back to the portfolio: same place and words as the other projects (top-left of the top bar, and in the footer),
+   drawn as a ballot-style box */
+.pbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1.5px solid var(--black);
+  background: #fff; color: var(--ink); font: 500 .74rem var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .pbtn:hover { background: var(--accent); border-color: var(--accent); color: #fff; } }
+.ballot-strip .pbtn { background: transparent; border-color: rgba(255,255,255,.55); color: #fff; min-height: 30px; }
+@media (hover: hover) { .ballot-strip .pbtn:hover { background: #fff; border-color: #fff; color: var(--ink); } }
 
 </style>
 <div id="tip" role="tooltip"></div>
-<div class="ballot-strip"><div class="wrap"><span>US presidential elections · 1976–2024</span><span>13 elections · 50 states + DC · 3,114 counties</span></div></div>
+<div class="ballot-strip"><div class="wrap"><a class="pbtn" href="https://emanuelotazu.com/" data-back="">← <span>Volver al portafolio</span></a><span class="strip-t">US presidential elections · 1976–2024 · 13 elections · 3,114 counties</span></div></div>
 <header class="top">
   <div class="wrap head">
     <a class="brand" href="#overview" data-go="overview"><svg width="22" height="22" viewbox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" fill="#fff" stroke="#151515" stroke-width="2"></rect><path d="M5.5 11.5l4 4 7.5-9" fill="none" stroke="#1f6b4f" stroke-width="2.6"></path></svg>US Elections<small>by Emanuel Otazu</small></a>
-    <a class="home" href="https://emanuelotazu.com/" data-back="" aria-label="Volver al portafolio">← <span>Portafolio</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button id="tab-overview" role="tab" type="button" aria-controls="overview"><span class="n">01</span>Overview</button>
       <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="n">02</span>Map</button>
@@ -505,6 +506,7 @@ By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Star
 </main>
 <footer>
   <div class="wrap">
+    <p><a class="pbtn" href="https://emanuelotazu.com/" data-back="">← <span>Volver al portafolio</span></a></p>
     <p>Data: MIT Election Data and Science Lab; US Census Bureau; National Archives. Map and charts drawn in the browser, no tracking cookies.
     <a href="https://github.com/emanuelotazu2/us-elections">Code on GitHub</a> · <a href="https://emanuelotazu.com">emanuelotazu.com</a></p>
   </div>
@@ -525,7 +527,6 @@ By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Star
   (function backLinks() {
     var HOME = { es: "https://emanuelotazu.com/", pt: "https://emanuelotazu.com/pt/", en: "https://emanuelotazu.com/en/" };
     var LABEL = { es: "Volver al portafolio", pt: "Voltar ao portf\u00f3lio", en: "Back to portfolio" };
-    var SHORT = { es: "Portafolio", pt: "Portf\u00f3lio", en: "Portfolio" };
     var q = new URLSearchParams(location.search).get("desde"), lang = q && HOME[q] ? q : null;
     try { if (lang) sessionStorage.setItem("desde", lang); else lang = sessionStorage.getItem("desde"); } catch (e) { /* storage blocked */ }
     if (!HOME[lang]) lang = "es";
@@ -534,8 +535,7 @@ By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Star
     Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function (a) {
       a.href = HOME[lang];
       a.setAttribute("hreflang", lang);
-      var sp = a.querySelector("span"); if (sp) sp.textContent = SHORT[lang];
-      a.setAttribute("aria-label", LABEL[lang]); a.title = LABEL[lang];
+      var sp = a.querySelector("span"); if (sp) sp.textContent = LABEL[lang];
       a.addEventListener("click", function (e) { if (fromPortfolio && history.length > 1) { e.preventDefault(); history.back(); } });
     });
   })();
