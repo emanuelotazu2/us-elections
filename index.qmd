@@ -155,11 +155,11 @@ Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of We
       <div class="legend" id="legend"></div>
     </figure>
     <aside class="panel" id="st-panel" aria-live="polite">
-      <button type="button" class="back" id="st-back" hidden>&larr; United States</button>
-      <div class="st-title">
-        <h2 id="st-name"></h2>
+      <div class="st-top">
+        <button type="button" class="back" id="st-back" hidden>&larr; United States</button>
         <label class="pick"><span class="sr">Choose a state</span><select id="state-select"></select></label>
       </div>
+      <h2 id="st-name" class="st-name"></h2>
       <p class="st-sub" id="st-sub"></p>
       <div id="st-bar"></div>
       <div class="key"><span><i style="background:#1e4c9a"></i>Democrat</span><span><i style="background:#d9382b"></i>Republican</span><span><i style="background:#8a8a84"></i>Other</span></div>

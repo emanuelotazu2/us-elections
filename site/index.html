@@ -85,7 +85,7 @@ h1 { font-size: 2rem; margin: 0 0 .6rem; }
 h2 { font-size: 1.4rem; margin: 2.4rem 0 .8rem; }
 h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
 strong { font-weight: 600; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 .muted { color: var(--muted); }
 .small { font-size: .88rem; }
 button, select, input { font: inherit; color: inherit; }
@@ -98,10 +98,10 @@ button, select, input { font: inherit; color: inherit; }
 .mondrian span:nth-child(4) { background: #fff; border-left: 3px solid var(--black); }
 .mondrian span:nth-child(5) { background: var(--blue); border-left: 3px solid var(--black); }
 .top { border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 20; }
-.head { display: flex; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding-top: .7rem; padding-bottom: 0; }
-.brand { font-family: var(--serif); font-size: 1.02rem; text-decoration: none; white-space: nowrap; padding-bottom: .6rem; }
+.head { display: flex; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding-top: 1rem; padding-bottom: .15rem; }
+.brand { font-family: var(--serif); font-size: 1.12rem; text-decoration: none; white-space: nowrap; padding-bottom: .6rem; }
 .brand small { font-family: var(--sans); color: var(--muted); font-size: .82rem; margin-left: .5rem; }
-.tabs { display: flex; gap: 1.6rem; margin-left: auto; }
+.tabs { display: flex; gap: 2rem; margin-left: auto; }
 .tabs button { background: none; border: 0; padding: .1rem 0 .55rem; cursor: pointer; font-weight: 500;
   color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
 .tabs button:hover { color: var(--ink); }
@@ -111,10 +111,10 @@ button, select, input { font: inherit; color: inherit; }
   .brand small { display: none; }
 }
 
-main { padding: 2rem 0 3rem; }
+main { padding: 2.8rem 0 3.5rem; }
 .view[hidden] { display: none; }
 .view { scroll-margin-top: 140px; }
-.lead { font-size: 1.12rem; max-width: 46rem; color: #333; }
+.lead { font-size: 1.1rem; max-width: 40rem; color: #333; }
 .kicker { text-transform: uppercase; letter-spacing: .09em; font-size: .78rem; font-weight: 600; color: var(--red); margin: 0 0 .4rem; }
 
 /* Overview */
@@ -145,7 +145,7 @@ main { padding: 2rem 0 3rem; }
 .cta { align-items: center; }
 .link-more { color: #444; font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
 .link-more:hover { color: var(--red); }
-.hero-map { display: block; margin: 1.4rem 0 0; color: inherit; text-decoration: none; max-width: 760px; }
+.hero-map { display: block; margin: 1.8rem 0 0; color: inherit; text-decoration: none; max-width: 680px; }
 .hero-map svg { width: 100%; height: auto; display: block; }
 .hero-map svg.map path { cursor: pointer; }
 .hero-cap { display: block; font-size: .9rem; color: #444; margin-top: .3rem; }
@@ -170,7 +170,7 @@ label.pick { display: flex; flex-direction: column; font-size: .8rem; font-weigh
 select { border: 2px solid var(--black); background: #fff; padding: .4rem .6rem; min-height: 42px; border-radius: 0; font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 500; }
 
 /* Map + side panel */
-.grid-map { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); gap: 1.2rem 2rem; align-items: start; }
+.grid-map { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(310px, 1fr); gap: 1.5rem 2.6rem; align-items: start; }
 @media (max-width: 900px) { .grid-map { grid-template-columns: 1fr; } }
 svg.map { width: 100%; height: auto; display: block; }
 svg.map path { stroke: #fff; stroke-width: .8; cursor: pointer; transition: fill .25s; }
@@ -183,13 +183,14 @@ svg.map .sel-top { pointer-events: none; fill: none; stroke: var(--black); strok
 .legend .ramp span { width: 36px; height: 12px; display: block; }
 .legend .ramp-lab { display: flex; justify-content: space-between; font-size: .74rem; }
 @media (max-width: 420px) { .legend .ramp span { width: 30px; } }
-.panel { border-top: 3px solid var(--black); padding-top: .8rem; }
+.panel { border-top: 3px solid var(--black); padding-top: .7rem; }
 .panel h3 { margin-top: 0; }
-.st-title { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
-.st-title h2 { margin: 0; font-size: 1.45rem; }
-.st-title select { font-size: .92rem; min-height: 38px; max-width: 12rem; }
+.st-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 34px; }
+.st-top .pick { margin-left: auto; }
+.st-name { margin: .9rem 0 .2rem; font-size: 1.7rem; line-height: 1.15; }
+.st-top select { font-size: .85rem; min-height: 34px; max-width: 11rem; padding: 0 .4rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--muted); }
 .st-sub { margin: .35rem 0 .5rem; font-size: .95rem; }
-.back { background: none; border: 0; padding: 0 0 .3rem; cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--muted); }
+.back { background: none; border: 0; padding: 0; cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--muted); }
 .back:hover { color: var(--red); }
 .back[hidden] { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -356,11 +357,11 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
       <div class="legend" id="legend"></div>
     </figure>
     <aside class="panel" id="st-panel" aria-live="polite">
-      <button type="button" class="back" id="st-back" hidden="">← United States</button>
-      <div class="st-title">
-        <h2 id="st-name"></h2>
+      <div class="st-top">
+        <button type="button" class="back" id="st-back" hidden="">← United States</button>
         <label class="pick"><span class="sr">Choose a state</span><select id="state-select"></select></label>
       </div>
+      <h2 id="st-name" class="st-name"></h2>
       <p class="st-sub" id="st-sub"></p>
       <div id="st-bar"></div>
       <div class="key"><span><i style="background:#1e4c9a"></i>Democrat</span><span><i style="background:#d9382b"></i>Republican</span><span><i style="background:#8a8a84"></i>Other</span></div>
