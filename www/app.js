@@ -111,7 +111,7 @@
         el("text", { x: X(yr), y: H - 7, "text-anchor": "middle" }, g).textContent = yr;
     });
     // selected year
-    el("rect", { x: X(opts.hi) - 9, y: m.t, width: 18, height: H - m.t - m.b, fill: "#f2c230", opacity: 0.35 }, svg);
+    el("rect", { x: X(opts.hi) - 9, y: m.t, width: 18, height: H - m.t - m.b, fill: "#cfe3d8", opacity: 0.7 }, svg);
     var lastY = [];
     series.forEach(function (s) {
       var d = s.values.map(function (v, i) { return (i ? "L" : "M") + X(YEARS[i]).toFixed(1) + "," + Y(v).toFixed(1); }).join("");
@@ -375,7 +375,7 @@
   var MODELS = [
     { k: "ses",  name: "Education, cities, age & income", color: "#151515" },
     { k: "race", name: "Race & ethnicity only", color: "#8a8a84", dash: "5 4" },
-    { k: "both", name: "Both together", color: "#c99700" }
+    { k: "both", name: "Both together", color: "#1f6b4f" }
   ];
   function modelOf(k) { return MODELS.filter(function (m) { return m.k === k; })[0]; }
   function mrow(year) { return D.model[String(year)] || []; }
@@ -399,7 +399,7 @@
       el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, g).textContent = Math.round(v * 100) + "%";
     }
     MY.forEach(function (yr) { el("text", { x: X(yr), y: H - 8, "text-anchor": "middle" }, g).textContent = narrow ? "'" + String(yr).slice(2) : yr; });
-    el("rect", { x: X(state.my) - 10, y: m.t, width: 20, height: H - m.t - m.b, fill: "#f2c230", opacity: 0.35 }, svg);
+    el("rect", { x: X(state.my) - 10, y: m.t, width: 20, height: H - m.t - m.b, fill: "#cfe3d8", opacity: 0.7 }, svg);
     var lastY = [];
     MODELS.forEach(function (mo) {
       var vals = MY.map(function (y) { var f = fitOf(state.elvl, y, mo.k); return f ? f.r2 : null; });

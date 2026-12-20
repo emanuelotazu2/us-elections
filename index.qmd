@@ -44,15 +44,15 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
 
 ```{=html}
 <div id="tip" role="tooltip"></div>
+<div class="ballot-strip"><div class="wrap"><span>US presidential elections · 1976–2024</span><span>13 elections · 50 states + DC · 3,114 counties</span></div></div>
+<nav class="wrap topnav" aria-label="Site"><a class="back" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a></nav>
 <header class="top">
-  <div class="mondrian" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-  <nav class="wrap topnav" aria-label="Site"><a class="back" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a></nav>
   <div class="wrap head">
-    <a class="brand" href="https://emanuelotazu.com">Emanuel Otazu<small>Data science &amp; social research</small></a>
+    <a class="brand" href="#overview" data-go="overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M5.5 11.5l4 4 7.5-9" fill="none" stroke="#1f6b4f" stroke-width="2.6"/></svg>US Elections<small>by Emanuel Otazu</small></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button id="tab-overview" role="tab" type="button" aria-controls="overview">Overview</button>
-      <button id="tab-trends" role="tab" type="button" aria-controls="trends">Map</button>
-      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions"><span class="l">What explains it</span><span class="s">Explain</span></button>
+      <button id="tab-overview" role="tab" type="button" aria-controls="overview"><span class="n">01</span>Overview</button>
+      <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="n">02</span>Map</button>
+      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions"><span class="n">03</span><span class="l">What explains it</span><span class="s">Explain</span></button>
     </nav>
   </div>
 </header>
@@ -62,7 +62,7 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
 <!-- OVERVIEW ------------------------------------------------------------- -->
 ```{=html}
 <section id="overview" class="view" role="tabpanel" aria-labelledby="tab-overview">
-  <p class="kicker">US presidential elections · 1976–2024</p>
+  <p class="kicker">01 · Overview</p>
   <h1>How America votes, and what lines up with it</h1>
   <p class="lead">Thirteen presidential elections, state by state and county by county, and a simple question:
   which places vote which way, and why?</p>
@@ -147,7 +147,7 @@ every result is an association between places, not a cause.
 
 <!-- VOTING TRENDS -->
 <section id="trends" class="view" role="tabpanel" aria-labelledby="tab-trends" hidden>
-  <p class="kicker">The map</p>
+  <p class="kicker">02 · The map</p>
   <h1>Who won where, 1976–2024</h1>
   <p class="lead">Press play, or tap a state to see its history.</p>
   <div class="controls">
@@ -186,7 +186,7 @@ every result is an association between places, not a cause.
 
 <!-- PREDICTIONS -->
 <section id="predictions" class="view" role="tabpanel" aria-labelledby="tab-predictions" hidden>
-  <p class="kicker">What explains the map</p>
+  <p class="kicker">03 · What explains the map</p>
   <h1>Which characteristics line up with the vote?</h1>
   <p class="lead">Three simple models try to predict every result. Here is how well each does, and where it goes wrong.</p>
   <ul class="model-key">
@@ -196,7 +196,7 @@ every result is an association between places, not a cause.
   </ul>
   <div class="ex-head">
     <h2>How much each explains</h2>
-    <div class="seg" id="ex-lvl" role="group" aria-label="States or counties"></div>
+    <div class="pills" id="ex-lvl" role="group" aria-label="States or counties"></div>
   </div>
   <div class="chart" id="fitchart"></div>
   <p class="small muted" id="fit-note"></p>

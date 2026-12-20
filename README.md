@@ -10,6 +10,10 @@ with the differences between states: education, cities, age, income, or racial a
 It is a static page (one HTML file of about 150 KB, no server and no chart libraries): the maps
 and charts are drawn in the browser from data prepared in R, so it loads instantly, also on a phone.
 
+**Design.** The dashboard has its own look, a ballot: white paper, black ink, IBM Plex Sans and IBM Plex Mono,
+checkboxes for choices, numbered sections and a single stamp-green accent (`#1f6b4f`) that belongs to no party.
+Red and blue are used only for the parties.
+
 ## The dashboard
 
 | Tab | What it shows |

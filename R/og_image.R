@@ -16,26 +16,27 @@ fill <- vapply(d$states$a, \(a) {
 paths <- paste0('<path d="', d$states$d, '" fill="', fill, '"/>', collapse = "")
 
 html <- paste0('<!DOCTYPE html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Libre+Baskerville&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#fff;color:#151515}
-.strip{display:grid;grid-template-columns:5fr 1fr 2fr 8fr 1.2fr;height:28px;border-bottom:6px solid #151515}
-.strip span:nth-child(1){background:#d9382b}.strip span:nth-child(2){background:#f4f4f1;border-left:6px solid #151515}
-.strip span:nth-child(3){background:#f2c230;border-left:6px solid #151515}.strip span:nth-child(4){border-left:6px solid #151515}
-.strip span:nth-child(5){background:#1e4c9a;border-left:6px solid #151515}
-.t{position:absolute;left:64px;top:96px;width:470px;font-family:Barlow,sans-serif}
-.k{font-size:22px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#d9382b}
-h1{font-family:"Libre Baskerville",Georgia,serif;font-weight:400;font-size:56px;line-height:1.14;margin:18px 0 22px}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#fff;color:#151515;font-family:"IBM Plex Sans",sans-serif}
+.strip{height:44px;background:#151515;color:#fff;font:500 18px "IBM Plex Mono",monospace;letter-spacing:.08em;
+  text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;padding:0 64px}
+.strip span+span{opacity:.7}
+.t{position:absolute;left:64px;top:110px;width:470px}
+.mark{display:flex;align-items:center;gap:16px;font-weight:600;font-size:30px}
+h1{font-weight:600;font-size:58px;line-height:1.1;letter-spacing:-.015em;margin:34px 0 22px}
 p{font-size:26px;line-height:1.35;margin:0;color:#444}
-.by{position:absolute;left:64px;bottom:48px;font-family:"Libre Baskerville",Georgia,serif;font-size:24px}
-svg{position:absolute;right:40px;top:120px;width:640px}
-svg path{stroke:#fff;stroke-width:1.2}
+.k{font:500 20px "IBM Plex Mono",monospace;color:#1f6b4f;letter-spacing:.06em;text-transform:uppercase}
+.by{position:absolute;left:64px;bottom:48px;font-size:24px;color:#444}
+svg.m{position:absolute;right:40px;top:130px;width:640px}
+svg.m path{stroke:#fff;stroke-width:1.2}
 </style></head><body>
-<div class="strip"><span></span><span></span><span></span><span></span><span></span></div>
-<div class="t"><div class="k">1976–', year, '</div><h1>US Presidential Elections</h1>
-<p>How every state voted, and how much demographics explain.</p></div>
-<div class="by">Emanuel Otazu</div>
-<svg viewBox="0 0 960 ', d$view_h, '">', paths, '</svg>
+<div class="strip"><span>US presidential elections · 1976–', year, '</span><span>13 elections · 50 states + DC</span></div>
+<div class="t"><div class="mark"><svg width="40" height="40" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="2" fill="#fff" stroke="#151515" stroke-width="3"/><path d="M8 16.5l5.5 5.5L24 10" fill="none" stroke="#1f6b4f" stroke-width="4"/></svg>US Elections</div>
+<h1>Who won where, and what lines up with it</h1>
+<p>Every state since 1976, every county since 2000.</p></div>
+<div class="by">by Emanuel Otazu</div>
+<svg class="m" viewBox="0 0 960 ', d$view_h, '">', paths, '</svg>
 </body></html>')
 dir.create("tools", showWarnings = FALSE)
 writeLines(html, "tools/og.html")
