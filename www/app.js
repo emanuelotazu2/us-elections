@@ -10,7 +10,7 @@
   var NAMES = D.states.map(function (s) { return s.a; })
     .sort(function (a, b) { return byAbb[a].n < byAbb[b].n ? -1 : 1; });
 
-  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "US", my: MY[MY.length - 1], sort: "error" };
+  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "US", my: MY[MY.length - 1], mm: "ses", sort: "error" };
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -216,14 +216,25 @@
 
   // ---------- PREDICTIONS ----------
   function mrow(year) { return D.model[String(year)] || []; }
+  // Three models: ses = education, cities, age, income (no race); race = race and ethnicity only; both
+  var MODELS = [
+    { k: "ses",  name: "Education, cities, age & income", short: "No race variables" },
+    { k: "race", name: "Race & ethnicity only", short: "The original model" },
+    { k: "both", name: "Both together", short: "Black, Hispanic, Asian shares + the four above" }
+  ];
+  function modelOf(k) { return MODELS.filter(function (m) { return m.k === k; })[0]; }
+  function pm(r, k) { var s = (k || state.mm) === "race" ? "" : "_" + (k || state.mm); return r["dp" + s] - r["rp" + s]; }
+  function money(v) { return "$" + Math.round(v / 1000) + "k"; }
   function modelTip(kind) {
     return function (a) {
       var row = mrow(state.my).filter(function (r) { return r.abb === a; })[0];
       if (!row) return "<b>" + byAbb[a].n + "</b><br>Not in the model (no state demographics)";
-      var act = row.da - row.ra, pr = row.dp - row.rp, miss = (act > 0) !== (pr > 0);
+      var act = row.da - row.ra, pr = pm(row), miss = (act > 0) !== (pr > 0);
       return "<b>" + byAbb[a].n + " \u00b7 " + row.ev + " electoral votes</b><br>Actual margin: " + lead(act) +
         "<br>Predicted margin: " + lead(pr) + (miss ? "<br><b>The model called it wrong</b>" : "") +
-        "<br><span style='opacity:.8'>White " + pct(row.white, 0) + " \u00b7 Black " + pct(row.black, 0) + " \u00b7 Hispanic " + pct(row.hispanic, 0) + " \u00b7 Asian " + pct(row.asian, 0) + "</span>";
+        (state.mm !== "race" ? "<br><span style='opacity:.8'>College degree " + pct(row.college, 0) + " \u00b7 Urban " + pct(row.urban, 0) +
+          "<br>Median age " + row.age + " \u00b7 Median income " + money(row.income) + "</span>" : "") +
+        (state.mm !== "ses" ? "<br><span style='opacity:.8'>White " + pct(row.white, 0) + " \u00b7 Black " + pct(row.black, 0) + " \u00b7 Hispanic " + pct(row.hispanic, 0) + " \u00b7 Asian " + pct(row.asian, 0) + "</span>" : "");
     };
   }
   var amap = makeMap($("map-actual"), modelTip("a"));
@@ -234,6 +245,13 @@
     var b = document.createElement("button"); b.type = "button"; b.textContent = y; b.value = y;
     b.addEventListener("click", function () { state.my = y; drawPred(); syncHash(); });
     seg.appendChild(b);
+  });
+  var modelSeg = $("pred-models");
+  MODELS.forEach(function (m) {
+    var b = document.createElement("button"); b.type = "button"; b.value = m.k;
+    b.innerHTML = '<span class="mname">' + m.name + '</span><span class="mscore"></span>';
+    b.addEventListener("click", function () { state.mm = m.k; drawPred(); syncHash(); });
+    modelSeg.appendChild(b);
   });
   var sortSeg = $("err-sort");
   [["error", "By error"], ["name", "A\u2013Z"]].forEach(function (o) {
@@ -254,6 +272,13 @@
     Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute("aria-pressed", String(+b.value === y)); });
     Array.prototype.forEach.call(sortSeg.children, function (b) { b.setAttribute("aria-pressed", String(b.value === state.sort)); });
     $("pred-year").textContent = y;
+    Array.prototype.forEach.call(modelSeg.children, function (b) {
+      b.setAttribute("aria-pressed", String(b.value === state.mm));
+      var right = rows.filter(function (r) { return (r.da > r.ra) === (pm(r, b.value) > 0); }).length;
+      b.querySelector(".mscore").textContent = right + " of " + rows.length + " states right";
+    });
+    $("pred-title").textContent = "Predicted from: " + modelOf(state.mm).name.toLowerCase();
+    $("pred-note").textContent = modelOf(state.mm).short + ".";
     var dc = D.dc_ev.filter(function (r) { return r.year === y; })[0];
     var dcev = dc ? dc.ev : 3;
     var aD = dcev, aR = 0, pD = dcev, pR = 0, misses = [], se = 0, st = 0, n = 0, meanAct = 0;
@@ -261,7 +286,7 @@
     var seen = {};
     rows.forEach(function (r) {
       seen[r.abb] = 1;
-      var act = r.da - r.ra, pr = r.dp - r.rp;
+      var act = r.da - r.ra, pr = pm(r);
       if (act > 0) aD += r.ev; else aR += r.ev;
       if (pr > 0) pD += r.ev; else pR += r.ev;
       amap.paths[r.abb].setAttribute("fill", act > 0 ? "#1e4c9a" : "#d9382b");
@@ -279,7 +304,7 @@
     evBar($("ev-actual"), aD, aR, "Actual " + y);
     evBar($("ev-pred"), pD, pR, "Predicted " + y);
     var r2 = 1 - se / st, mae = 0;
-    rows.forEach(function (r) { mae += Math.abs((r.dp - r.rp) - (r.da - r.ra)) / rows.length; });
+    rows.forEach(function (r) { mae += Math.abs(pm(r) - (r.da - r.ra)) / rows.length; });
     $("stats").innerHTML =
       "<div><b>" + (n - misses.length) + " of " + n + "</b><span>states called correctly</span></div>" +
       "<div><b>" + Math.round(r2 * 100) + "%</b><span>of the variation in state margins explained (R\u00b2)</span></div>" +
@@ -289,7 +314,7 @@
   }
 
   function errChart(box, rows) {
-    var data = rows.map(function (r) { return { a: r.abb, e: (r.dp - r.rp) - (r.da - r.ra), miss: ((r.da > r.ra) !== (r.dp > r.rp)) }; });
+    var data = rows.map(function (r) { var p = pm(r); return { a: r.abb, e: p - (r.da - r.ra), miss: ((r.da > r.ra) !== (p > 0)) }; });
     if (state.sort === "error") data.sort(function (p, q) { return q.e - p.e; });
     else data.sort(function (p, q) { return byAbb[p.a].n < byAbb[q.a].n ? -1 : 1; });
     var W = Math.max(300, box.clientWidth), rowH = 17, m = { t: 26, r: 12, b: 8, l: W < 520 ? 34 : 120 };
@@ -337,7 +362,7 @@
   }
   function syncHash() {
     var h = state.view === "trends" ? "#trends/" + state.st + "/" + state.year
-      : state.view === "predictions" ? "#predictions/" + state.my : "#overview";
+      : state.view === "predictions" ? "#predictions/" + state.my + "/" + state.mm : "#overview";
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   function readHash() {
@@ -348,12 +373,13 @@
       if (p[2] && YEARS.indexOf(+p[2]) >= 0) state.year = +p[2];
     }
     if (v === "predictions" && p[1] && MY.indexOf(+p[1]) >= 0) state.my = +p[1];
+    if (v === "predictions" && p[2] && modelOf(p[2])) state.mm = p[2];
     show(v);
   }
   VIEWS.forEach(function (v) {
     $("tab-" + v).addEventListener("click", function () {
       show(v);
-      var h = v === "trends" ? "#trends/" + state.st + "/" + state.year : v === "predictions" ? "#predictions/" + state.my : "#overview";
+      var h = v === "trends" ? "#trends/" + state.st + "/" + state.year : v === "predictions" ? "#predictions/" + state.my + "/" + state.mm : "#overview";
       history.pushState(null, "", h);
       window.scrollTo(0, 0);
     });

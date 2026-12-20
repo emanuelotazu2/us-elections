@@ -3,13 +3,20 @@
 #   1. Cleans the MIT presidential election results (1976-2024).
 #   2. Downloads state demographics from the US Census (tidycensus) for 2000-2024.
 #   3. Adds electoral votes per state (data-raw/electoral_votes.csv, from the National Archives).
-#   4. Fits a linear model per election year: party vote share ~ demographic shares.
+#   4. Fits three linear models per election year (party vote share ~ state characteristics):
+#        race  race and ethnicity shares only (the original model of this project)
+#        ses   no race: college education, urban share, median age, log median income
+#              (data-raw/state_factors.csv, from analysis/00_state_factors.R)
+#        both  the three largest minority groups (Black, Hispanic, Asian) plus the ses factors;
+#              the full race block plus four more variables would overfit 50 states
+#   5. Measures each model in sample and leaving each state out (predicted from the other 49).
 #
 # Requires a free Census API key (https://api.census.gov/data/key_signup.html) available
 # as the environment variable CENSUS_API_KEY (e.g. in a local .Renviron file).
 #
 # Run from the project root:  Rscript analysis/01_predictions.R
 # Output: data-derived/predictions.csv        (used by index.qmd, tracked in git)
+#         data-derived/model_fit.csv          (fit of each model by year, used by index.qmd)
 #         data-derived/predicted_results.rda  (with geometries, for the old Shiny app; not tracked)
 
 library(tidyverse)
@@ -40,17 +47,37 @@ electoralVotes <- function(yr) {
     pull(electoral_votes)
 }
 
-# Demographic model and predicted winners for one year ----------------------
-predictiveModel <- function(df) {
-  predictors <- "whiteperc + blackperc + aianperc + asianperc + twoormoreperc + nhpiperc + hispanicperc"
-  plain <- st_drop_geometry(df)
-  demModel <- lm(as.formula(paste("Democrat ~", predictors)), data = plain)
-  repModel <- lm(as.formula(paste("Republican ~", predictors)), data = plain)
+# Models and predicted winners for one year -----------------------------------
+factors <- read_csv("data-raw/state_factors.csv", show_col_types = FALSE)
+specs <- c(
+  race = "whiteperc + blackperc + aianperc + asianperc + twoormoreperc + nhpiperc + hispanicperc",
+  ses  = "college + urban + median_age + log(median_income)",
+  both = "blackperc + hispanicperc + asianperc + college + urban + median_age + log(median_income)"
+)
+model_fit <- list()
 
+predictiveModel <- function(df, yr) {
+  plain <- st_drop_geometry(df)
+  margin <- plain$Democrat - plain$Republican
+  for (m in names(specs)) {
+    demModel <- lm(as.formula(paste("Democrat ~", specs[[m]])), data = plain)
+    repModel <- lm(as.formula(paste("Republican ~", specs[[m]])), data = plain)
+    sfx <- if (m == "race") "" else paste0("_", m)
+    df[[paste0("demPred", sfx)]] <- demModel$fitted.values
+    df[[paste0("repPred", sfx)]] <- repModel$fitted.values
+    # leave-one-out predictions (exact for least squares, via the hat values)
+    loo <- (plain$Democrat - resid(demModel) / (1 - hatvalues(demModel))) -
+           (plain$Republican - resid(repModel) / (1 - hatvalues(repModel)))
+    fit <- demModel$fitted.values - repModel$fitted.values
+    model_fit[[length(model_fit) + 1]] <<- tibble(
+      year = yr, model = m,
+      r2 = cor(margin, fit)^2,
+      r2_loo = 1 - sum((margin - loo)^2) / sum((margin - mean(margin))^2),
+      missed = sum(sign(fit) != sign(margin)),
+      missed_loo = sum(sign(loo) != sign(margin)))
+  }
   df %>%
-    mutate(demPred = demModel$fitted.values,
-           repPred = repModel$fitted.values,
-           realWinner = ifelse(Democrat > Republican, "Democrat", "Republican"),
+    mutate(realWinner = ifelse(Democrat > Republican, "Democrat", "Republican"),
            predWinner = ifelse(demPred > repPred, "Democrat", "Republican")) %>%
     st_transform("epsg:4326")
 }
@@ -101,7 +128,8 @@ electionDataCreation <- function(yr) {
     left_join(y = data, by = "NAME") %>%
     arrange(NAME) %>%
     filter(!(NAME %in% c("Puerto Rico", "District of Columbia"))) %>%
-    mutate(electoralVotes = electoralVotes(yr))
+    mutate(electoralVotes = electoralVotes(yr)) %>%
+    left_join(filter(factors, year == yr) %>% select(-year), by = c("NAME" = "state"))
 
   if (yr %in% c(2008, 2012, 2016, 2024)) {
     clean <- hisp %>%
@@ -111,7 +139,8 @@ electionDataCreation <- function(yr) {
     clean$hispanicperc[is.na(clean$hispanicperc)] <- clean$hispperc2[is.na(clean$hispanicperc)]
   }
 
-  predictiveModel(clean)
+  stopifnot(!anyNA(st_drop_geometry(clean)[, c("college", "urban", "median_age", "median_income")]))
+  predictiveModel(clean, yr)
 }
 
 years <- c(2000, 2004, 2008, 2012, 2016, 2020, 2024)
@@ -124,7 +153,12 @@ save(predictedResults, file = "data-derived/predicted_results.rda")
 predictedResults %>%
   map(\(d) st_drop_geometry(d) %>%
         select(state = NAME, year, white:hispanic, total, whiteperc:hispanicperc,
-               dem_actual = Democrat, rep_actual = Republican, dem_pred = demPred, rep_pred = repPred)) %>%
+               college, urban, median_age, median_income,
+               dem_actual = Democrat, rep_actual = Republican, dem_pred = demPred, rep_pred = repPred,
+               dem_pred_ses = demPred_ses, rep_pred_ses = repPred_ses,
+               dem_pred_both = demPred_both, rep_pred_both = repPred_both)) %>%
   bind_rows() %>%
   mutate(year = as.integer(year)) %>%
   write_csv("data-derived/predictions.csv")
+
+bind_rows(model_fit) %>% write_csv("data-derived/model_fit.csv")

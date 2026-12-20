@@ -47,8 +47,12 @@ site_data <- function() {
     transmute(year, abb, ev = electoral_votes,
               da = round(dem_actual, 4), ra = round(rep_actual, 4),
               dp = round(dem_pred, 4),   rp = round(rep_pred, 4),
+              dp_ses = round(dem_pred_ses, 4), rp_ses = round(rep_pred_ses, 4),
+              dp_both = round(dem_pred_both, 4), rp_both = round(rep_pred_both, 4),
               white = round(whiteperc, 3), black = round(blackperc, 3),
-              hispanic = round(hispanicperc, 3), asian = round(asianperc, 3))
+              hispanic = round(hispanicperc, 3), asian = round(asianperc, 3),
+              college = round(college, 3), urban = round(urban, 3),
+              age = round(median_age, 1), income = round(median_income))
   model_years <- sort(unique(model$year))
 
   list(
