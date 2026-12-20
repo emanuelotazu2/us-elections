@@ -126,7 +126,7 @@
   function colorS(v) { var i = 0; while (i < SEDGES.length && v >= SEDGES[i]) i++; return SRAMP[i]; }
   function legendHTML(title, items, ends) {
     return '<div class="lg-title">' + title + "</div>" +
-      items.map(function (it) { return '<span><i style="background:' + it[0] + '"></i>' + it[1] + "</span>"; }).join("") +
+      '<div class="sw">' + items.map(function (it) { return '<span><i style="background:' + it[0] + '"></i>' + (it[1] || "&nbsp;") + "</span>"; }).join("") + "</div>" +
       (ends ? '<div class="lg-ends"><span>' + ends[0] + "</span><span>" + ends[1] + "</span></div>" : "");
   }
   var LEG_RESULT = legendHTML("Democratic share of the two-party vote",
@@ -240,7 +240,7 @@
   buttons($("lvl"), [["states", "States"], ["counties", "Counties"]], function (v) {
     stopPlay(); state.lvl = v; if (v === "counties" && state.year < MY[0]) state.year = MY[0]; drawTrends(); syncHash();
   });
-  buttons($("mode"), [["result", "Result"], ["shift", "Shift"]], function (v) { stopPlay(); state.mode = v; drawTrends(); syncHash(); });
+  buttons($("mode"), [["result", "Who won"], ["shift", "Change"]], function (v) { stopPlay(); state.mode = v; drawTrends(); syncHash(); });
 
   var sel = $("state-select");
   [["US", "United States"]].concat(NAMES.map(function (a) { return [a, byAbb[a].n]; })).forEach(function (o) {
@@ -274,7 +274,7 @@
     press($("lvl"), state.lvl); press($("mode"), state.mode);
     var prev = i > 0 ? YEARS[i - 1] : null;
     Array.prototype.forEach.call($("mode").children, function (b) {
-      if (b.value === "shift") { b.disabled = i === 0; b.innerHTML = "Shift" + (prev ? '<span class="since"> since ' + prev + "</span>" : ""); }
+      if (b.value === "shift") { b.disabled = i === 0; b.innerHTML = "Change" + (prev ? '<span class="since"> since ' + prev + "</span>" : ""); }
     });
     hide($("map"), counties); hide($("co-map"), !counties); hide($("co-info"), !counties);
     var shift = state.mode === "shift";

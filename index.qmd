@@ -156,8 +156,8 @@ every result is an association between places, not a cause.
       <input type="range" id="year" aria-label="Election year"></label>
   </div>
   <div class="toggles">
-    <div class="seg" id="lvl" role="group" aria-label="Map level"></div>
-    <div class="seg" id="mode" role="group" aria-label="What the map shows"></div>
+    <div class="tg"><span class="tg-lab" id="lvl-lab">Map by</span><div class="pills" id="lvl" role="group" aria-labelledby="lvl-lab"></div></div>
+    <div class="tg"><span class="tg-lab" id="mode-lab">Colour by</span><div class="pills" id="mode" role="group" aria-labelledby="mode-lab"></div></div>
   </div>
   <div class="grid-map">
     <figure style="margin:0">

@@ -271,7 +271,8 @@ svg.comap path:hover { stroke: var(--black); stroke-width: .9; }
 svg.comap .borders path { fill: none; stroke: #fff; stroke-width: .9; pointer-events: none; }
 .colegend { display: flex; flex-wrap: wrap; align-items: center; gap: 0; font-size: .78rem; color: var(--muted); margin-top: .5rem; max-width: 420px; }
 .colegend .lg-title { width: 100%; margin-bottom: .2rem; }
-.colegend span { display: inline-flex; flex-direction: column; min-width: 44px; }
+.colegend .sw { display: flex; width: 100%; }
+.colegend .sw span { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: visible; }
 .colegend i { display: block; height: 12px; }
 .colegend .lg-ends { width: 100%; display: flex; justify-content: space-between; margin-top: .1rem; }
 .colegend .lg-ends span { min-width: 0; }
@@ -279,8 +280,13 @@ svg.comap .borders path { fill: none; stroke: #fff; stroke-width: .9; pointer-ev
 .models[hidden], .stats[hidden] { display: none; }
 
 /* Map tab: level and view switches; Explain tab: fit chart header, table of missed states */
-.toggles { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: 0 0 1rem; }
-.toggles .seg button[disabled] { color: #bbb; cursor: default; }
+.toggles { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 0 0 1rem; align-items: center; }
+.tg { display: flex; align-items: center; gap: .6rem; }
+.tg-lab { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.pills { display: inline-flex; background: #ecebe6; border-radius: 999px; padding: 3px; }
+.pills button { border: 0; background: transparent; border-radius: 999px; padding: .35rem .9rem; font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 34px; }
+.pills button[aria-pressed="true"] { background: #fff; color: var(--black); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.pills button[disabled] { color: #bbb; cursor: default; }
 #map[hidden], #co-map[hidden], #map-err[hidden], #co-err[hidden], .co-info[hidden] { display: none; }
 .map-src { margin-top: 1.4rem; }
 .ex-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem 1.4rem; flex-wrap: wrap; margin: 1.6rem 0 .6rem; }
@@ -292,7 +298,7 @@ table.miss { border-collapse: collapse; margin: 1.2rem 0 0; font-size: .9rem; mi
 table.miss caption { text-align: left; font-weight: 600; margin-bottom: .4rem; }
 table.miss th, table.miss td { text-align: left; padding: .3rem 1.2rem .3rem 0; border-bottom: 1px solid #e4e2dc; }
 table.miss th { font-weight: 600; font-size: .8rem; color: var(--muted); }
-@media (max-width: 560px) { .toggles .seg { flex: 1; grid-auto-columns: 1fr; } .toggles .seg button { padding: .4rem .3rem; } .since { display: none; } }
+@media (max-width: 560px) { .toggles { gap: .5rem; } .tg { width: 100%; justify-content: space-between; } .pills button { padding: .35rem .75rem; } .since { display: none; } }
 
 
 /* Reading: findings as short headlines, folded detail, model key */
@@ -405,8 +411,8 @@ By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Star
       <input type="range" id="year" aria-label="Election year"></label>
   </div>
   <div class="toggles">
-    <div class="seg" id="lvl" role="group" aria-label="Map level"></div>
-    <div class="seg" id="mode" role="group" aria-label="What the map shows"></div>
+    <div class="tg"><span class="tg-lab" id="lvl-lab">Map by</span><div class="pills" id="lvl" role="group" aria-labelledby="lvl-lab"></div></div>
+    <div class="tg"><span class="tg-lab" id="mode-lab">Colour by</span><div class="pills" id="mode" role="group" aria-labelledby="mode-lab"></div></div>
   </div>
   <div class="grid-map">
     <figure style="margin:0">
@@ -606,7 +612,7 @@ By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Star
   function colorS(v) { var i = 0; while (i < SEDGES.length && v >= SEDGES[i]) i++; return SRAMP[i]; }
   function legendHTML(title, items, ends) {
     return '<div class="lg-title">' + title + "</div>" +
-      items.map(function (it) { return '<span><i style="background:' + it[0] + '"></i>' + it[1] + "</span>"; }).join("") +
+      '<div class="sw">' + items.map(function (it) { return '<span><i style="background:' + it[0] + '"></i>' + (it[1] || "&nbsp;") + "</span>"; }).join("") + "</div>" +
       (ends ? '<div class="lg-ends"><span>' + ends[0] + "</span><span>" + ends[1] + "</span></div>" : "");
   }
   var LEG_RESULT = legendHTML("Democratic share of the two-party vote",
@@ -720,7 +726,7 @@ By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Star
   buttons($("lvl"), [["states", "States"], ["counties", "Counties"]], function (v) {
     stopPlay(); state.lvl = v; if (v === "counties" && state.year < MY[0]) state.year = MY[0]; drawTrends(); syncHash();
   });
-  buttons($("mode"), [["result", "Result"], ["shift", "Shift"]], function (v) { stopPlay(); state.mode = v; drawTrends(); syncHash(); });
+  buttons($("mode"), [["result", "Who won"], ["shift", "Change"]], function (v) { stopPlay(); state.mode = v; drawTrends(); syncHash(); });
 
   var sel = $("state-select");
   [["US", "United States"]].concat(NAMES.map(function (a) { return [a, byAbb[a].n]; })).forEach(function (o) {
@@ -754,7 +760,7 @@ By Emanuel Otazu (<a href="https://emanuelotazu.com">emanuelotazu.com</a>). Star
     press($("lvl"), state.lvl); press($("mode"), state.mode);
     var prev = i > 0 ? YEARS[i - 1] : null;
     Array.prototype.forEach.call($("mode").children, function (b) {
-      if (b.value === "shift") { b.disabled = i === 0; b.innerHTML = "Shift" + (prev ? '<span class="since"> since ' + prev + "</span>" : ""); }
+      if (b.value === "shift") { b.disabled = i === 0; b.innerHTML = "Change" + (prev ? '<span class="since"> since ' + prev + "</span>" : ""); }
     });
     hide($("map"), counties); hide($("co-map"), !counties); hide($("co-info"), !counties);
     var shift = state.mode === "shift";
