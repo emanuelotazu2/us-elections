@@ -57,6 +57,14 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
   <p class="lead">Every four years, the president of the United States is chosen state by state through the Electoral College.
   This dashboard follows how each of the 50 states and DC voted in the 13 elections from 1976 to 2024, and tests a simple idea:
   can the racial and ethnic makeup of a state, on its own, predict who it votes for?</p>
+  <a class="hero-map" href="#trends" data-go="trends" aria-label="Open the interactive map of every election">
+    <svg id="map-hero" class="map" role="img" aria-label="Map of the 2024 result by state"></svg>
+    <span class="hero-cap"><b>2024 result by state.</b> Blue: Democratic, red: Republican. <span class="go">Explore all 13 elections &rarr;</span></span>
+  </a>
+  <div class="cta">
+    <a class="btn primary big" href="#trends" data-go="trends">Explore the map</a>
+    <a class="link-more" href="#predictions" data-go="predictions">or see how well demographics predict the vote &rarr;</a>
+  </div>
 ```
 
 ::: {.findings}
@@ -73,13 +81,6 @@ called wrong in each election (`r yr_first`–`r yr_last`) by a model that only 
 of the differences between states' margins explained by demographics. The rest is history, region, religion, economy and campaigns.
 :::
 :::
-
-```{=html}
-  <div class="cta">
-    <a class="btn primary" href="#trends" data-go="trends">Explore the map</a>
-    <a class="btn" href="#predictions" data-go="predictions">See the predictions</a>
-  </div>
-```
 
 ::: {.cols}
 ::: {}

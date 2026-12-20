@@ -73,6 +73,16 @@ main { padding: 2rem 0 3rem; }
 .btn:hover { background: var(--black); color: #fff; }
 .btn.primary { background: var(--black); color: #fff; }
 .btn.primary:hover { background: var(--red); border-color: var(--red); }
+.btn.big { font-size: 1.1rem; padding: .7rem 1.5rem; }
+.cta { align-items: center; }
+.link-more { color: #444; font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
+.link-more:hover { color: var(--red); }
+.hero-map { display: block; margin: 1.4rem 0 0; color: inherit; text-decoration: none; max-width: 760px; }
+.hero-map svg { width: 100%; height: auto; display: block; }
+.hero-map svg.map path { cursor: pointer; }
+.hero-cap { display: block; font-size: .9rem; color: #444; margin-top: .3rem; }
+.hero-cap .go { color: var(--black); font-weight: 600; white-space: nowrap; }
+.hero-map:hover .go { color: var(--red); }
 
 /* Controls */
 .controls { display: flex; align-items: center; gap: .8rem 1.2rem; flex-wrap: wrap; margin: 1.4rem 0 1rem; }

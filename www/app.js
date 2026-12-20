@@ -121,6 +121,15 @@
   function series(a) { return a === "US" ? NAT : D.results[a]; }
   function pick(a) { stopPlay(); state.st = a; drawTrends(); syncHash(); }
 
+  // Overview: a still 2024 map that opens the interactive one
+  (function () {
+    var last = YEARS[YEARS.length - 1];
+    var hm = makeMap($("map-hero"), function (a) {
+      var r = res(a, last); return r ? "<b>" + byAbb[a].n + " \u00b7 " + last + "</b><br>Margin: " + lead(r[0] - r[1]) : byAbb[a].n;
+    });
+    for (var a in hm.paths) { var r = res(a, last); if (r) hm.paths[a].setAttribute("fill", color2(r[0] / (r[0] + r[1]))); }
+  })();
+
   var tmap = makeMap($("map"), function (a) {
     var r = res(a, state.year); if (!r) return byAbb[a].n;
     return "<b>" + byAbb[a].n + " \u00b7 " + state.year + "</b><br>Democrat " + pct(r[0]) + "<br>Republican " + pct(r[1]) +
