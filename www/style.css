@@ -159,22 +159,12 @@ svg.map .sel-top { pointer-events: none; fill: none; stroke: var(--black); strok
 .key i { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: .35rem; }
 
 /* Predictions */
-.twomaps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem; }
-@media (max-width: 760px) { .twomaps { grid-template-columns: 1fr; } }
-.twomaps h3 { margin: 0 0 .3rem; }
-.evbar { display: flex; height: 30px; margin-top: .5rem; position: relative; font-weight: 600; color: #fff; font-size: .9rem; }
-.evbar span { display: flex; align-items: center; padding: 0 .5rem; overflow: hidden; white-space: nowrap; }
-.evbar .d { background: var(--dem); } .evbar .r { background: var(--rep); justify-content: flex-end; }
-.evbar .need { position: absolute; left: 50.19%; top: -5px; bottom: -5px; border-left: 2px solid var(--black); }
-.evnote { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 3px solid var(--black); margin: 1.6rem 0; }
 .stats div { padding: .8rem 1rem; border-left: 3px solid var(--black); }
 .stats div:first-child { border-left: 0; }
 .stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
 .stats span { font-size: .88rem; color: var(--muted); }
 @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } .stats div { border-left: 0; border-top: 3px solid var(--black); } .stats div:first-child { border-top: 0; } }
-.legend-sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: .3rem; }
-.legend-sw.miss { background: #fff; border: 2px solid var(--black); }
 
 /* Tooltip */
 #tip { position: fixed; pointer-events: none; background: var(--black); color: #fff; padding: .45rem .65rem; font-size: .84rem;
@@ -219,3 +209,20 @@ svg.comap .borders path { fill: none; stroke: #fff; stroke-width: .9; pointer-ev
 .colegend .lg-ends span { min-width: 0; }
 .co-info { min-height: 3.2em; font-size: .92rem; margin: .8rem 0 0; }
 .models[hidden], .stats[hidden] { display: none; }
+
+/* Map tab: level and view switches; Explain tab: fit chart header, table of missed states */
+.toggles { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: 0 0 1rem; }
+.toggles .seg button[disabled] { color: #bbb; cursor: default; }
+#map[hidden], #co-map[hidden], #map-err[hidden], #co-err[hidden], .co-info[hidden] { display: none; }
+.map-src { margin-top: 1.4rem; }
+.ex-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem 1.4rem; flex-wrap: wrap; margin: 1.6rem 0 .6rem; }
+.ex-head h2 { margin: 0; }
+#fitchart .key { margin-top: .5rem; font-size: .82rem; }
+#fitchart .key i { height: 4px; }
+#predictions > h2 { margin-top: 2.6rem; }
+table.miss { border-collapse: collapse; margin: 1.2rem 0 0; font-size: .9rem; min-width: min(100%, 420px); }
+table.miss caption { text-align: left; font-weight: 600; margin-bottom: .4rem; }
+table.miss th, table.miss td { text-align: left; padding: .3rem 1.2rem .3rem 0; border-bottom: 1px solid #e4e2dc; }
+table.miss th { font-weight: 600; font-size: .8rem; color: var(--muted); }
+@media (max-width: 560px) { .toggles .seg { flex: 1; grid-auto-columns: 1fr; } .toggles .seg button { padding: .4rem .3rem; } .since { display: none; } }
+

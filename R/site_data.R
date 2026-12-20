@@ -63,7 +63,12 @@ site_data <- function() {
     national = national,
     model_years = model_years,
     model    = split(select(model, -year), model$year),
-    dc_ev    = filter(evs, state == "District of Columbia") |> select(year, ev = electoral_votes)
+    dc_ev    = filter(evs, state == "District of Columbia") |> select(year, ev = electoral_votes),
+    # how much each model explains, by year: states (model_fit.csv) and counties (county_model_fit.csv)
+    fit      = read_csv("data-derived/model_fit.csv", show_col_types = FALSE) |>
+                 transmute(year, model, r2 = round(r2, 4), r2_loo = round(r2_loo, 4), missed),
+    cfit     = read_csv("data-derived/county_model_fit.csv", show_col_types = FALSE) |>
+                 transmute(year, model, r2 = round(r2, 4), r2_loo = round(r2_loo, 4), votes_right = round(votes_right, 3))
   )
 }
 

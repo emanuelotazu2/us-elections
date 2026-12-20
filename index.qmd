@@ -49,8 +49,7 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
     <a class="brand" href="https://emanuelotazu.com">Emanuel Otazu<small>Data science &amp; social research</small></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button id="tab-overview" role="tab" type="button" aria-controls="overview">Overview</button>
-      <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="l">Voting trends</span><span class="s">Trends</span></button>
-      <button id="tab-counties" role="tab" type="button" aria-controls="counties">Counties</button>
+      <button id="tab-trends" role="tab" type="button" aria-controls="trends">Map</button>
       <button id="tab-predictions" role="tab" type="button" aria-controls="predictions"><span class="l">What explains it</span><span class="s">Explain</span></button>
     </nav>
   </div>
@@ -93,15 +92,14 @@ with racial and ethnic makeup alone, a fit that rests on a few states with an un
 
 ::: {.cols}
 ::: {}
-## Three questions
+## Two questions
 
-1. **How have party preferences changed across states and regions?** The *Voting trends* tab shows every state's
-   result from 1976 to `r last_election` on a map you can play through time, and the history of any state you pick.
-2. **What do counties show that states hide?** The *Counties* tab maps more than 3,000 counties for every election from `r yr_first`
-   to `r yr_last`: the result, the shift since the previous election, and where each model goes wrong.
-3. **Which state characteristics line up with how states vote?** The *What explains it* tab compares, for each election
-   from `r yr_first` to `r yr_last`, the actual result with three simple models: one with education, cities, age and income,
-   one with racial and ethnic makeup only, and one with both. You can switch between them, state by state and in electoral votes.
+1. **How have party preferences changed, state by state and county by county?** The *Map* tab shows every state's result
+   from 1976 to `r last_election` and every county's from `r yr_first`, on one map you can play through time. It can also show how
+   each place moved since the previous election, and the history of any state you pick.
+2. **Which characteristics line up with how places vote?** The *What explains it* tab compares three simple models for each election
+   from `r yr_first` to `r yr_last`: one with education, cities, age and income, one with racial and ethnic makeup only, and one with both.
+   A chart shows how much each explains, for states and for counties, and a map shows where each goes wrong.
 
 ## What we found
 
@@ -169,19 +167,27 @@ Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of We
 
 <!-- VOTING TRENDS -->
 <section id="trends" class="view" role="tabpanel" aria-labelledby="tab-trends" hidden>
-  <p class="kicker">Voting trends</p>
-  <h1>Who won each state, 1976–2024</h1>
-  <p class="lead">Move through the elections, or press play. Tap a state to see its history, or a year on its chart to jump there; tap the state again to go back to the whole country.</p>
+  <p class="kicker">The map</p>
+  <h1>Who won where, 1976–2024</h1>
+  <p class="lead">States since 1976, counties since 2000. Press play, switch to counties, or show how each place moved since the previous
+  election. Tap a state to see its history, or a year on its chart to jump there.</p>
   <div class="controls">
     <span class="year-big" id="year-big" aria-live="polite"></span>
     <button class="play" id="play" type="button" aria-label="Play the elections in order"></button>
     <label class="slider"><span class="ticks" id="ticks" aria-hidden="true"></span>
       <input type="range" id="year" aria-label="Election year"></label>
   </div>
+  <div class="toggles">
+    <div class="seg" id="lvl" role="group" aria-label="Map level"></div>
+    <div class="seg" id="mode" role="group" aria-label="What the map shows"></div>
+  </div>
   <div class="grid-map">
     <figure style="margin:0">
-      <svg class="map" id="map" role="img" aria-label="Map of the US coloured by the Democratic share of the two-party vote"></svg>
-      <div class="legend" id="legend"></div>
+      <svg class="map" id="map" role="img" aria-label="Map of the US by state"></svg>
+      <svg class="map comap" id="co-map" role="img" aria-label="Map of the US by county" hidden></svg>
+      <div class="co-loading" id="co-loading" hidden>Loading the county map…</div>
+      <div class="colegend" id="legend"></div>
+      <p class="co-info" id="co-info" aria-live="polite" hidden></p>
     </figure>
     <aside class="panel" id="st-panel" aria-live="polite">
       <div class="st-top">
@@ -196,78 +202,44 @@ Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of We
       <p class="small muted" id="st-note"></p>
     </aside>
   </div>
-</section>
-
-<!-- COUNTIES -->
-<section id="counties" class="view" role="tabpanel" aria-labelledby="tab-counties" hidden>
-  <p class="kicker">Counties</p>
-  <h1>How each county votes, and what lines up with it</h1>
-  <p class="lead">More than 3,000 counties show what state averages hide: cities against countryside, and places that
-  moved in opposite directions. Switch between the result, the shift since the previous election, and where each model goes wrong.</p>
-  <div class="controls">
-    <span class="year-big" id="co-year"></span>
-    <div class="seg" id="co-years" role="group" aria-label="Election year"></div>
-  </div>
-  <div class="seg co-modes" id="co-modes" role="group" aria-label="What the map shows"></div>
-  <div class="models" id="co-models" role="group" aria-label="Model" hidden></div>
-  <div class="co-loading" id="co-loading">Loading the county map…</div>
-  <figure class="co-fig">
-    <svg class="map comap" id="co-map" role="img" aria-label="County map"></svg>
-    <div class="colegend" id="co-legend"></div>
-  </figure>
-  <p class="co-info" id="co-info" aria-live="polite">Tap or hover over a county to see its numbers.</p>
-  <div class="stats" id="co-stats" hidden></div>
-  <div class="note">
-    <p id="co-note"></p>
-    <p><strong>What counties add.</strong> Weighting each county by its votes, race and ethnicity alone explained `r cf("race", 2000)`% of the
-    differences between counties in 2000 and `r cf("race", 2024)`% in 2024; education, cities, age and income went from `r cf("ses", 2000)`% to
-    `r cf("ses", 2024)`%. Race mattered more until 2016, largely because of the rural Black Belt of the South; education and cities overtook it as the
-    college and urban divide grew. Together they explain `r cf("both", 2024)`% in 2024.</p>
-    <p class="small muted">Counties are weighted by the votes cast in them, so a county of 500 voters does not count as much as one of
-    five million. Alaska reports by election district and is shown as one unit. For 2024, Connecticut's characteristics come from the
-    2017–2021 survey, the last one published by county. Results: MIT Election Data and Science Lab, <em>County Presidential Election
-    Returns 2000–2024</em> (<a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a>); characteristics: US Census Bureau
-    (2000 census and American Community Survey 5-year estimates).</p>
-  </div>
+  <p class="small muted map-src">County results: MIT Election Data and Science Lab, <em>County Presidential Election Returns 2000–2024</em>
+  (<a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a>). Alaska reports by election district and is shown as one unit.</p>
 </section>
 
 <!-- PREDICTIONS -->
 <section id="predictions" class="view" role="tabpanel" aria-labelledby="tab-predictions" hidden>
   <p class="kicker">What explains the map</p>
-  <h1>How much of the map do state characteristics explain?</h1>
-  <p class="lead">For each election, three simple models predict every state's result from its characteristics.
-  Switch between them to compare what each gets right, and where all of them miss.</p>
+  <h1>Which characteristics line up with the vote?</h1>
+  <p class="lead">For each election, three simple models predict every state's and every county's result from its characteristics:
+  education, cities, age and income; race and ethnicity only; or both. The chart shows how much each one explains; the map, where it goes wrong.</p>
+  <div class="ex-head">
+    <h2>How much each model explains</h2>
+    <div class="seg" id="ex-lvl" role="group" aria-label="States or counties"></div>
+  </div>
+  <div class="chart" id="fitchart"></div>
+  <p class="small muted" id="fit-note"></p>
+
+  <h2>Where it goes wrong</h2>
   <div class="controls">
     <span class="year-big" id="pred-year"></span>
     <div class="seg" id="pred-years" role="group" aria-label="Election year"></div>
   </div>
   <div class="models" id="pred-models" role="group" aria-label="Model"></div>
-  <div class="twomaps">
-    <figure style="margin:0">
-      <h3>Actual result</h3>
-      <svg class="map" id="map-actual" role="img" aria-label="Map of the actual winner in each state"></svg>
-      <div id="ev-actual"></div>
-    </figure>
-    <figure style="margin:0">
-      <h3 id="pred-title">Predicted</h3>
-      <svg class="map" id="map-pred" role="img" aria-label="Map of the predicted winner in each state"></svg>
-      <div id="ev-pred"></div>
-    </figure>
-  </div>
-  <p class="small muted"><span class="legend-sw" style="background:#1e4c9a"></span>Democrat &nbsp; <span class="legend-sw" style="background:#d9382b"></span>Republican &nbsp; <span class="legend-sw miss"></span>Outlined: winner called wrong. DC is not in the models and is shown with its actual result. <span id="pred-note"></span></p>
+  <figure style="margin:0">
+    <svg class="map" id="map-err" role="img" aria-label="Map of the model's error by state"></svg>
+    <svg class="map comap" id="co-err" role="img" aria-label="Map of the model's error by county" hidden></svg>
+    <div class="co-loading" id="co-err-loading" hidden>Loading the county map…</div>
+    <div class="colegend" id="err-legend"></div>
+    <p class="co-info" id="err-info" aria-live="polite"></p>
+  </figure>
   <div class="stats" id="stats"></div>
-  <p id="miss-list"></p>
-  <div class="state-head">
-    <h2>Error by state</h2>
-    <div class="seg" id="err-sort" role="group" aria-label="Sort states"></div>
-  </div>
-  <p>Predicted minus actual margin, in percentage points. <span style="color:var(--dem);font-weight:600">Blue bars</span>: the model was too Democratic;
-  <span style="color:var(--rep);font-weight:600">red bars</span>: too Republican. Outlined bars and bold names are states whose winner it got wrong.</p>
-  <div class="chart" id="err"></div>
+  <div id="miss-table"></div>
   <div class="note">
-    <p><strong>What none of them sees.</strong> History, religion, region, local parties and campaigns. The states every model gets wrong
-    are where those matter most. Race alone usually misses the most: Vermont and West Virginia have a very similar racial makeup
+    <p><strong>What none of them sees.</strong> History, religion, region, local parties and campaigns. Where a whole region shares a colour
+    on the map, one of those is at work. Race alone usually misses the most: Vermont and West Virginia have a very similar racial makeup
     and vote in opposite directions.</p>
+    <p class="small muted">DC is not in the state models. Counties are weighted by the votes cast in them, so a county of 500 voters does not count
+    as much as one of five million. For 2024, Connecticut's county characteristics come from the 2017–2021 survey, the last one published by county.</p>
   </div>
 </section>
 </main>

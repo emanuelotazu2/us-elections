@@ -15,11 +15,10 @@ and charts are drawn in the browser from data prepared in R, so it loads instant
 | Tab | What it shows |
 |---|---|
 | **Overview** | The questions, key findings, how to read the charts, data sources and ethical considerations |
-| **Voting trends** | Map of the Democratic share of the two-party vote for every election from 1976 to 2024 (slider and play button) with a panel beside it: the national popular vote and its history, or, after tapping a state, that state's result and history. Tapping a year on the chart moves the map to that year |
-| **Counties** | More than 3,000 counties for every election from 2000 to 2024: the result, the shift since the previous election, and the error of each of the three models (loaded only when the tab opens) |
-| **What explains it** | For each election from 2000 to 2024, three models side by side (education, cities, age & income; race & ethnicity only; both): actual vs. predicted winner by state, electoral votes and the error by state |
+| **Map** | One map for every result: states for each election from 1976 to 2024, counties from 2000 (switch *States / Counties*), coloured by the Democratic share of the two-party vote or by the shift since the previous election (switch *Result / Shift*), with a slider and play button. The panel beside it shows the national popular vote and its history or, after tapping a state or a county, that state's result and history. Tapping a year on the chart moves the map to that year. County data loads only when counties are first shown |
+| **What explains it** | Three models (education, cities, age & income; race & ethnicity only; both) fitted for each election from 2000 to 2024. A line chart shows how much each explains, for states or for counties; one map shows where the chosen model goes wrong in the chosen year, with the states it calls wrong and the predicted electoral votes |
 
-Each view has its own address, e.g. `#trends/GA/2020`, `#trends/US/2008`, `#counties/2024/shift`, `#counties/2024/error/ses` or `#predictions/2016/race`.
+Each view has its own address, e.g. `#trends/GA/2020`, `#trends/US/2024/counties/shift`, `#predictions/2016/race` or `#predictions/2024/ses/counties`. Links in the earlier form (`#counties/2024/shift`, `#counties/2024/error/ses`) still open the right view.
 
 ## Key findings
 
