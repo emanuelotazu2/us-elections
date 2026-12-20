@@ -181,7 +181,7 @@
     var k = C.years.indexOf(y);
     if (k > 0) {
       var py = C.years[k - 1], pd = cv(C.dem[py], i), pr = cv(C.rep[py], i);
-      if (pd !== null) { var sh = (dem - rep) - (pd - pr); h += "<br>Since " + py + ": " + (sh > 0 ? "toward Democrats " : "toward Republicans ") + (Math.abs(sh) * 100).toFixed(1) + " pts"; }
+      if (pd !== null) { var sh = (dem - rep) - (pd - pr); h += "<br>Swing since " + py + ": " + (Math.abs(sh) * 100).toFixed(1) + " pts more " + (sh > 0 ? "Democratic" : "Republican"); }
     }
     return h;
   }
@@ -196,6 +196,23 @@
     var p = $("st-panel"), top = p.getBoundingClientRect().top;
     if (window.innerWidth < 900 && top > window.innerHeight - 160)
       window.scrollBy({ top: top - window.innerHeight + 300, behavior: "smooth" });
+  }
+  // One line explaining the swing view, with a state whose colour differs from its winner when there is one
+  function swingNote(y, prev) {
+    var best = null, bestAny = null;
+    D.states.forEach(function (s) {
+      var r = res(s.a, y), p = res(s.a, prev), sh = shiftOf(s.a, y);
+      if (!r || !p || sh === null) return;
+      var m = r[0] - r[1], pm0 = p[0] - p[1], o = { a: s.a, m: m, pm: pm0, sh: sh };
+      if (!bestAny || Math.abs(sh) > Math.abs(bestAny.sh)) bestAny = o;
+      if ((m > 0) === (pm0 > 0) && (sh > 0) !== (m > 0) && (!best || Math.abs(sh) > Math.abs(best.sh))) best = o;
+    });
+    var e = best || bestAny, toward = e.sh > 0 ? "Democratic" : "Republican";
+    return "The colour shows how far each place moved since " + prev + ", not who won: red voted more Republican than in " + prev +
+      ", blue more Democratic. " + (best
+        ? "<b>" + byAbb[e.a].n + "</b>, for example, voted " + (e.m > 0 ? "Democratic" : "Republican") + " both times but went from " +
+          lead(e.pm) + " to " + lead(e.m) + ", so it shows " + (e.sh > 0 ? "blue" : "red") + "."
+        : "<b>" + byAbb[e.a].n + "</b> moved the most: from " + lead(e.pm) + " to " + lead(e.m) + ", " + (Math.abs(e.sh) * 100).toFixed(1) + " points more " + toward + ".");
   }
   function shiftOf(a, y) {
     var i = YEARS.indexOf(y); if (i < 1) return null;
@@ -217,7 +234,7 @@
     var sh = shiftOf(a, state.year);
     return "<b>" + byAbb[a].n + " \u00b7 " + state.year + "</b><br>Democrat " + pct(r[0]) + "<br>Republican " + pct(r[1]) +
       (r[2] > 0.005 ? "<br>Other " + pct(r[2]) : "") + "<br>Margin: " + lead(r[0] - r[1]) +
-      (sh !== null ? "<br>Since " + YEARS[YEARS.indexOf(state.year) - 1] + ": " + (sh > 0 ? "toward Democrats " : "toward Republicans ") + (Math.abs(sh) * 100).toFixed(1) + " pts" : "") +
+      (sh !== null ? "<br>Swing since " + YEARS[YEARS.indexOf(state.year) - 1] + ": " + (Math.abs(sh) * 100).toFixed(1) + " pts more " + (sh > 0 ? "Democratic" : "Republican") : "") +
       "<br><span style='opacity:.75'>" + (a === state.st ? "Click to go back to the US" : "Click to see its history") + "</span>";
   }, function (a) { pick(a === state.st ? "US" : a); bringPanel(); });
 
@@ -240,7 +257,7 @@
   buttons($("lvl"), [["states", "States"], ["counties", "Counties"]], function (v) {
     stopPlay(); state.lvl = v; if (v === "counties" && state.year < MY[0]) state.year = MY[0]; drawTrends(); syncHash();
   });
-  buttons($("mode"), [["result", "Who won"], ["shift", "Change"]], function (v) { stopPlay(); state.mode = v; drawTrends(); syncHash(); });
+  buttons($("mode"), [["result", "Who won"], ["shift", "Swing"]], function (v) { stopPlay(); state.mode = v; drawTrends(); syncHash(); });
 
   var sel = $("state-select");
   [["US", "United States"]].concat(NAMES.map(function (a) { return [a, byAbb[a].n]; })).forEach(function (o) {
@@ -274,11 +291,13 @@
     press($("lvl"), state.lvl); press($("mode"), state.mode);
     var prev = i > 0 ? YEARS[i - 1] : null;
     Array.prototype.forEach.call($("mode").children, function (b) {
-      if (b.value === "shift") { b.disabled = i === 0; b.innerHTML = "Change" + (prev ? '<span class="since"> since ' + prev + "</span>" : ""); }
+      if (b.value === "shift") { b.disabled = i === 0; b.innerHTML = "Swing" + (prev ? '<span class="since"> since ' + prev + "</span>" : ""); }
     });
     hide($("map"), counties); hide($("co-map"), !counties); hide($("co-info"), !counties);
     var shift = state.mode === "shift";
-    $("legend").innerHTML = shift ? legDiverging("Change in margin since " + prev + ", points", ["Moved toward Republicans", "Toward Democrats"]) : LEG_RESULT;
+    $("legend").innerHTML = shift ? legDiverging("Swing since " + prev + ", points", ["More Republican than " + prev, "More Democratic than " + prev]) : LEG_RESULT;
+    hide($("swing-note"), !shift);
+    if (shift) $("swing-note").innerHTML = swingNote(y, prev);
 
     var dWon = 0, rWon = 0;
     D.states.forEach(function (s) {
@@ -301,7 +320,7 @@
         p.setAttribute("fill", fill);
       });
       $("co-info").innerHTML = state.ci !== null && C.abb[state.ci] === state.st ? countyLine(state.ci, yy) :
-        (shift ? "From " + py + " to " + yy + ", " + fmt(toR) + " counties moved toward Republicans and " + fmt(toD) + " toward Democrats."
+        (shift ? "From " + py + " to " + yy + ", " + fmt(toR) + " counties voted more Republican and " + fmt(toD) + " more Democratic."
           : "In " + yy + ", Republicans won " + fmt(nR) + " counties and Democrats " + fmt(nD) + ".") +
           " <span class='muted'>" + (finePointer ? "Hover over" : "Tap") + " a county for its numbers.</span>";
     });

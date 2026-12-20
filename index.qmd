@@ -165,6 +165,7 @@ every result is an association between places, not a cause.
       <svg class="map comap" id="co-map" role="img" aria-label="Map of the US by county" hidden></svg>
       <div class="co-loading" id="co-loading" hidden>Loading the county map…</div>
       <div class="colegend" id="legend"></div>
+      <p class="swing-note" id="swing-note" hidden></p>
       <p class="co-info" id="co-info" aria-live="polite" hidden></p>
     </figure>
     <aside class="panel" id="st-panel" aria-live="polite">
