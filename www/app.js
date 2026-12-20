@@ -1,5 +1,5 @@
 /* US Elections dashboard: draws the maps and charts in the browser from the JSON in
-   <script id="data">. No libraries. Views: #overview, #trends[/ST[/YEAR]], #predictions[/YEAR]. */
+   <script id="site-data">. No libraries. Views: #overview, #trends[/ST[/YEAR]], #counties[/YEAR[/MODE[/MODEL]]], #predictions[/YEAR[/MODEL]]. The county data (counties.json) loads when its tab opens. */
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("site-data").textContent);
@@ -10,7 +10,7 @@
   var NAMES = D.states.map(function (s) { return s.a; })
     .sort(function (a, b) { return byAbb[a].n < byAbb[b].n ? -1 : 1; });
 
-  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "US", my: MY[MY.length - 1], mm: "ses", sort: "error" };
+  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "US", my: MY[MY.length - 1], mm: "ses", sort: "error", cy: 2024, cmode: "result", cmm: "ses" };
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -348,8 +348,150 @@
     });
   }
 
+  // ---------- COUNTIES (data loaded when the tab first opens) ----------
+  var C = null, cLoading = false, cPaths = [];
+  var CMODES = [["result", "Result"], ["shift", "Shift since previous"], ["error", "Model error"]];
+  // diverging scale for shifts and errors, in margin points: red = toward Republicans, blue = toward Democrats
+  var SEDGES = [-0.15, -0.10, -0.05, -0.02, 0.02, 0.05, 0.10, 0.15];
+  var SRAMP = ["#8f1f16", "#d9382b", "#e98a80", "#f5cdc8", "#ececE8", "#cbd6ec", "#86a0d0", "#1e4c9a", "#122f61"];
+  function colorS(v) { var i = 0; while (i < SEDGES.length && v >= SEDGES[i]) i++; return SRAMP[i]; }
+  function cYearIdx(y) { return C.years.indexOf(y); }
+  function cv(arr, i) { var v = arr[i]; return v === null || v === undefined ? null : v / 1000; }
+
+  function loadCounties() {
+    if (C || cLoading) return;
+    cLoading = true;
+    fetch("counties.json").then(function (r) { return r.json(); }).then(function (data) {
+      C = data; buildCounties(); $("co-loading").hidden = true; drawCounties();
+    }).catch(function () { $("co-loading").textContent = "The county map could not be loaded. Please reload the page."; });
+  }
+
+  function buildCounties() {
+    var svg = $("co-map");
+    svg.setAttribute("viewBox", "0 0 960 " + C.view_h);
+    var g = el("g", {}, svg);
+    C.d.forEach(function (d, i) { cPaths.push(el("path", { d: d, "data-i": i }, g)); });
+    var b = el("g", { "class": "borders" }, svg);
+    C.borders.forEach(function (d) { el("path", { d: d }, b); });
+    function info(i) {
+      var y = state.cy, k = C.years.indexOf(y), dem = cv(C.dem[y], i), rep = cv(C.rep[y], i);
+      var name = C.name[i] + ", " + C.abb[i];
+      if (dem === null) return "<b>" + name + "</b><br>No result for " + y;
+      var h = "<b>" + name + " \u00b7 " + y + "</b><br>Democrat " + pct(dem) + " \u00b7 Republican " + pct(rep) + "<br>Margin: " + lead(dem - rep);
+      if (k > 0) {
+        var py = C.years[k - 1], pd = cv(C.dem[py], i), pr = cv(C.rep[py], i);
+        if (pd !== null) h += "<br>Shift since " + py + ": " + (dem - rep - (pd - pr) > 0 ? "toward Democrats " : "toward Republicans ") + pts(Math.abs(dem - rep - (pd - pr))).replace("+", "") + " pts";
+      }
+      if (state.cmode === "error") {
+        var p = cv(C.pred[state.cmm][y], i);
+        if (p !== null) h += "<br>Predicted margin (" + modelOf(state.cmm).name.toLowerCase() + "): " + lead(p);
+      }
+      return h;
+    }
+    svg.addEventListener("mousemove", function (ev) {
+      var i = ev.target.getAttribute && ev.target.getAttribute("data-i");
+      if (i === null || i === undefined) { hideTip(); return; }
+      showTip(info(+i), ev);
+    });
+    svg.addEventListener("mouseleave", hideTip);
+    svg.addEventListener("click", function (ev) {
+      var i = ev.target.getAttribute && ev.target.getAttribute("data-i");
+      if (i !== null && i !== undefined) { $("co-info").innerHTML = info(+i); $("co-info").dataset.touched = "1"; }
+    });
+
+    var ys = $("co-years");
+    C.years.forEach(function (y) {
+      var bt = document.createElement("button"); bt.type = "button"; bt.textContent = y; bt.value = y;
+      bt.addEventListener("click", function () { state.cy = y; drawCounties(); syncHash(); });
+      ys.appendChild(bt);
+    });
+    var ms = $("co-modes");
+    CMODES.forEach(function (m) {
+      var bt = document.createElement("button"); bt.type = "button"; bt.textContent = m[1]; bt.value = m[0];
+      bt.addEventListener("click", function () { state.cmode = m[0]; drawCounties(); syncHash(); });
+      ms.appendChild(bt);
+    });
+    var mm = $("co-models");
+    MODELS.forEach(function (m) {
+      var bt = document.createElement("button"); bt.type = "button"; bt.value = m.k;
+      bt.innerHTML = '<span class="mname">' + m.name + '</span><span class="mscore"></span>';
+      bt.addEventListener("click", function () { state.cmm = m.k; drawCounties(); syncHash(); });
+      mm.appendChild(bt);
+    });
+  }
+
+  function legendHTML(items) {
+    return items.map(function (it) { return '<span><i style="background:' + it[0] + '"></i>' + it[1] + "</span>"; }).join("");
+  }
+
+  function drawCounties() {
+    if (!C) { loadCounties(); return; }
+    var y = state.cy, k = cYearIdx(y);
+    if (k < 0) { y = state.cy = C.years[C.years.length - 1]; k = C.years.length - 1; }
+    if (state.cmode === "shift" && k === 0) state.cmode = "result";
+    $("co-year").textContent = y;
+    Array.prototype.forEach.call($("co-years").children, function (b) { b.setAttribute("aria-pressed", String(+b.value === y)); });
+    Array.prototype.forEach.call($("co-modes").children, function (b) {
+      b.setAttribute("aria-pressed", String(b.value === state.cmode));
+      b.disabled = b.value === "shift" && k === 0;
+      if (b.value === "shift") b.textContent = k > 0 ? "Shift since " + C.years[k - 1] : "Shift since previous";
+    });
+    var showModels = state.cmode === "error";
+    $("co-models").hidden = !showModels; $("co-stats").hidden = !showModels;
+    var dem = C.dem[y], rep = C.rep[y], py = k > 0 ? C.years[k - 1] : null;
+    var nD = 0, nR = 0, vD = 0, vR = 0, toD = 0, toR = 0;
+    cPaths.forEach(function (p, i) {
+      var d = cv(dem, i), r = cv(rep, i), fill = "#ddd";
+      if (d !== null) {
+        if (d > r) nD++; else nR++;
+        if (state.cmode === "result") fill = color2(d / (d + r));
+        else if (state.cmode === "shift") {
+          var pd = cv(C.dem[py], i), pr = cv(C.rep[py], i);
+          if (pd !== null) { var sh = (d - r) - (pd - pr); fill = colorS(sh); if (sh > 0) toD++; else toR++; }
+        } else {
+          var pm2 = cv(C.pred[state.cmm][y], i);
+          if (pm2 !== null) fill = colorS(pm2 - (d - r));
+        }
+      }
+      p.setAttribute("fill", fill);
+    });
+    var lg = $("co-legend");
+    if (state.cmode === "result") {
+      lg.innerHTML = '<div class="lg-title">Democratic share of the two-party vote</div>' +
+        legendHTML([[RAMP[0], "&lt;35%"], [RAMP[2], ""], [RAMP[3], "50%"], [RAMP[4], ""], [RAMP[5], ""], [RAMP[7], "65%+"]]);
+      $("co-note").textContent = "In " + y + ", Republicans won " + nR.toLocaleString("en-US") + " counties and Democrats " + nD.toLocaleString("en-US") +
+        ". Most Democratic votes come from a few hundred large, urban counties; most counties are small and rural.";
+    } else {
+      var lab = state.cmode === "shift" ? ["Moved toward Republicans", "Toward Democrats"] : ["Model too Republican", "Too Democratic"];
+      lg.innerHTML = '<div class="lg-title">' + (state.cmode === "shift" ? "Change in margin since " + py : "Predicted minus actual margin") + ", points</div>" +
+        legendHTML([[SRAMP[0], "\u221215+"], [SRAMP[2], ""], [SRAMP[3], ""], [SRAMP[4], "\u00b12"], [SRAMP[5], ""], [SRAMP[6], ""], [SRAMP[8], "+15"]]) +
+        '<div class="lg-ends"><span>' + lab[0] + "</span><span>" + lab[1] + "</span></div>";
+      if (state.cmode === "shift")
+        $("co-note").textContent = "From " + py + " to " + y + ", " + toR.toLocaleString("en-US") + " counties moved toward Republicans and " +
+          toD.toLocaleString("en-US") + " toward Democrats (change in the Democratic minus Republican margin).";
+    }
+    if (showModels) {
+      var fits = C.fit.filter(function (f) { return f.year === y; });
+      Array.prototype.forEach.call($("co-models").children, function (b) {
+        b.setAttribute("aria-pressed", String(b.value === state.cmm));
+        var f = fits.filter(function (x) { return x.model === b.value; })[0];
+        b.querySelector(".mscore").textContent = f ? Math.round(f.r2 * 100) + "% of the differences explained" : "";
+      });
+      var f = fits.filter(function (x) { return x.model === state.cmm; })[0];
+      if (f) {
+        $("co-stats").innerHTML =
+          "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences between county margins explained</span></div>" +
+          "<div><b>" + Math.round(f.r2_loo * 100) + "%</b><span>when each county is predicted from all the others</span></div>" +
+          "<div><b>" + Math.round(f.votes_right * 100) + "%</b><span>of votes cast in counties whose winner it gets right</span></div>";
+        $("co-note").textContent = "Blue counties voted more Republican than the model expected; red ones more Democratic. " +
+          "Where whole regions share a colour, something the model does not see is at work: history, religion, local parties or campaigns.";
+      }
+    }
+    if (!$("co-info").dataset.touched) $("co-info").textContent = finePointer ? "Hover over a county to see its numbers." : "Tap a county to see its numbers.";
+  }
+
   // ---------- views and address ----------
-  var VIEWS = ["overview", "trends", "predictions"];
+  var VIEWS = ["overview", "trends", "counties", "predictions"];
   function show(view) {
     state.view = view;
     VIEWS.forEach(function (v) {
@@ -359,10 +501,16 @@
     if (view !== "trends") stopPlay();
     if (view === "trends") drawTrends();
     if (view === "predictions") drawPred();
+    if (view === "counties") drawCounties();
+  }
+  function hashFor(v) {
+    return v === "trends" ? "#trends/" + state.st + "/" + state.year
+      : v === "predictions" ? "#predictions/" + state.my + "/" + state.mm
+      : v === "counties" ? "#counties/" + state.cy + "/" + state.cmode + (state.cmode === "error" ? "/" + state.cmm : "")
+      : "#overview";
   }
   function syncHash() {
-    var h = state.view === "trends" ? "#trends/" + state.st + "/" + state.year
-      : state.view === "predictions" ? "#predictions/" + state.my + "/" + state.mm : "#overview";
+    var h = hashFor(state.view);
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   function readHash() {
@@ -374,13 +522,17 @@
     }
     if (v === "predictions" && p[1] && MY.indexOf(+p[1]) >= 0) state.my = +p[1];
     if (v === "predictions" && p[2] && modelOf(p[2])) state.mm = p[2];
+    if (v === "counties") {
+      if (p[1] && MY.indexOf(+p[1]) >= 0) state.cy = +p[1];
+      if (p[2] && CMODES.some(function (m) { return m[0] === p[2]; })) state.cmode = p[2];
+      if (p[3] && modelOf(p[3])) state.cmm = p[3];
+    }
     show(v);
   }
   VIEWS.forEach(function (v) {
     $("tab-" + v).addEventListener("click", function () {
       show(v);
-      var h = v === "trends" ? "#trends/" + state.st + "/" + state.year : v === "predictions" ? "#predictions/" + state.my + "/" + state.mm : "#overview";
-      history.pushState(null, "", h);
+      history.pushState(null, "", hashFor(v));
       window.scrollTo(0, 0);
     });
   });

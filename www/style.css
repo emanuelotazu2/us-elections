@@ -95,7 +95,7 @@ main { padding: 2.8rem 0 3.5rem; }
 .ticks { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); padding: 0 2px; }
 .seg { display: grid; grid-auto-flow: column; gap: 2px; background: var(--black); border: 2px solid var(--black); }
 .seg button { background: #fff; border: 0; padding: .4rem .8rem; cursor: pointer; font-weight: 600; min-height: 40px; }
-@media (max-width: 560px) { #pred-years { width: 100%; grid-auto-columns: 1fr; } #pred-years button { padding: .4rem 0; font-size: .88rem; } }
+@media (max-width: 560px) { #pred-years, #co-years, .co-modes { width: 100%; grid-auto-columns: 1fr; } #pred-years button, #co-years button { padding: .4rem 0; font-size: .88rem; } .co-modes button { padding: .4rem .3rem; font-size: .85rem; } }
 .seg button[aria-pressed="true"] { background: var(--black); color: #fff; }
 .models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--black); border: 2px solid var(--black); margin: 0 0 1.4rem; }
 .models button { background: #fff; border: 0; padding: .55rem .8rem; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: .1rem; }
@@ -196,3 +196,26 @@ footer a { color: var(--muted); }
   .year-big { font-size: 1.9rem; min-width: 4.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { svg.map path { transition: none; } }
+
+/* Tabs: shorter labels on phones */
+.tabs .s { display: none; }
+@media (max-width: 640px) { .tabs .l { display: none; } .tabs .s { display: inline; } }
+
+/* Counties */
+.co-modes { display: inline-grid; margin: 0 0 1rem; }
+.co-modes button:disabled { color: #aaa; cursor: default; }
+.co-loading { padding: 2rem 0; color: var(--muted); }
+.co-loading[hidden] { display: none; }
+.co-fig { margin: 0; }
+svg.comap { width: 100%; height: auto; display: block; }
+svg.comap path { stroke: #fff; stroke-width: .15; cursor: pointer; }
+svg.comap path:hover { stroke: var(--black); stroke-width: .9; }
+svg.comap .borders path { fill: none; stroke: #fff; stroke-width: .9; pointer-events: none; }
+.colegend { display: flex; flex-wrap: wrap; align-items: center; gap: 0; font-size: .78rem; color: var(--muted); margin-top: .5rem; max-width: 420px; }
+.colegend .lg-title { width: 100%; margin-bottom: .2rem; }
+.colegend span { display: inline-flex; flex-direction: column; min-width: 44px; }
+.colegend i { display: block; height: 12px; }
+.colegend .lg-ends { width: 100%; display: flex; justify-content: space-between; margin-top: .1rem; }
+.colegend .lg-ends span { min-width: 0; }
+.co-info { min-height: 3.2em; font-size: .92rem; margin: .8rem 0 0; }
+.models[hidden], .stats[hidden] { display: none; }

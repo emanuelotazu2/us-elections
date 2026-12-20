@@ -30,6 +30,8 @@ r2_both <- rng(f("both")$r2, TRUE)
 loo_ses <- rng(f("ses")$r2_loo, TRUE)
 ses_first <- round(100 * f("ses")$r2[f("ses")$year == yr_first]); ses_last <- round(100 * f("ses")$r2[f("ses")$year == yr_last])
 right_ses_last <- 50 - f("ses")$missed[f("ses")$year == yr_last]
+cfit <- readr::read_csv("data-derived/county_model_fit.csv", show_col_types = FALSE)
+cf <- function(m, y) floor(100 * cfit$r2[cfit$model == m & cfit$year == y] + 0.5)  # rounds like the page script
 tot_ses <- sum(f("ses")$missed); tot_race <- sum(f("race")$missed); n_el <- nrow(f("ses"))
 last_election <- max(d$years)
 ```
@@ -47,8 +49,9 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
     <a class="brand" href="https://emanuelotazu.com">Emanuel Otazu<small>Data science &amp; social research</small></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button id="tab-overview" role="tab" type="button" aria-controls="overview">Overview</button>
-      <button id="tab-trends" role="tab" type="button" aria-controls="trends">Voting trends</button>
-      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions">What explains it</button>
+      <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="l">Voting trends</span><span class="s">Trends</span></button>
+      <button id="tab-counties" role="tab" type="button" aria-controls="counties">Counties</button>
+      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions"><span class="l">What explains it</span><span class="s">Explain</span></button>
     </nav>
   </div>
 </header>
@@ -90,11 +93,13 @@ with racial and ethnic makeup alone, a fit that rests on a few states with an un
 
 ::: {.cols}
 ::: {}
-## Two questions
+## Three questions
 
 1. **How have party preferences changed across states and regions?** The *Voting trends* tab shows every state's
    result from 1976 to `r last_election` on a map you can play through time, and the history of any state you pick.
-2. **Which state characteristics line up with how states vote?** The *What explains it* tab compares, for each election
+2. **What do counties show that states hide?** The *Counties* tab maps more than 3,000 counties for every election from `r yr_first`
+   to `r yr_last`: the result, the shift since the previous election, and where each model goes wrong.
+3. **Which state characteristics line up with how states vote?** The *What explains it* tab compares, for each election
    from `r yr_first` to `r yr_last`, the actual result with three simple models: one with education, cities, age and income,
    one with racial and ethnic makeup only, and one with both. You can switch between them, state by state and in electoral votes.
 
@@ -109,7 +114,11 @@ with racial and ethnic makeup alone, a fit that rests on a few states with an un
   clearest lines in American politics.
 - The race-only model expects mostly white states to vote Republican and diverse states to vote Democratic. It misses the
   Democratic lean of New England, and its fit depends on a few states with an unusual makeup such as Hawaii.
-- No model explains everything: even combined (`r r2_both`), they cannot see history, religion, region, local parties or campaigns.
+- Counties tell a more nuanced story. Weighting each county by its votes, race and ethnicity explained more than education, cities,
+  age and income until 2016 (`r cf("race", 2000)`% against `r cf("ses", 2000)`% in `r yr_first`), largely because of the rural Black Belt
+  of the South; by `r yr_last` the order had flipped (`r cf("race", 2024)`% against `r cf("ses", 2024)`%).
+- No model explains everything: even combined (`r r2_both` of state differences, `r cf("both", 2024)`% of county differences in `r yr_last`),
+  they cannot see history, religion, region, local parties or campaigns.
 :::
 ::: {}
 ## How to read it
@@ -142,6 +151,9 @@ All the relationships are associations between state totals, **not causes**, and
   2008, 2012, 2016 and 2024: American Community Survey 1-year estimates (tables B02001 and B03001); 2004 uses the 2000 census.
 - **Education, age and income**: 2000 census (2000 and 2004) and American Community Survey 1-year estimates (tables B15002, B01002, B19013;
   2020 uses 2019, the last standard 1-year release before it). **Urban share**: decennial census of 2000, 2010 or 2020, the closest to each election.
+- **County results**: MIT Election Data and Science Lab, *County Presidential Election Returns 2000–2024*, Harvard Dataverse,
+  [doi:10.7910/DVN/VOQCHQ](https://doi.org/10.7910/DVN/VOQCHQ) (CC0). **County characteristics**: 2000 census and American Community
+  Survey 5-year estimates (2005–2009 for 2008 up to 2020–2024 for 2024), with the urban share of the closest census.
 - **Electoral votes**: [National Archives](https://www.archives.gov/electoral-college), allocation by state for each election.
 - **Map**: US Census Bureau cartographic boundary file of states (1:20,000,000), with Alaska and Hawaii moved for display.
 - Code, data and full method: [github.com/emanuelotazu2/us-elections](https://github.com/emanuelotazu2/us-elections).
@@ -183,6 +195,39 @@ Oyěwùmí, O. (1997). <em>The Invention of Women: Making an African Sense of We
       <div class="chart" id="trend"></div>
       <p class="small muted" id="st-note"></p>
     </aside>
+  </div>
+</section>
+
+<!-- COUNTIES -->
+<section id="counties" class="view" role="tabpanel" aria-labelledby="tab-counties" hidden>
+  <p class="kicker">Counties</p>
+  <h1>How each county votes, and what lines up with it</h1>
+  <p class="lead">More than 3,000 counties show what state averages hide: cities against countryside, and places that
+  moved in opposite directions. Switch between the result, the shift since the previous election, and where each model goes wrong.</p>
+  <div class="controls">
+    <span class="year-big" id="co-year"></span>
+    <div class="seg" id="co-years" role="group" aria-label="Election year"></div>
+  </div>
+  <div class="seg co-modes" id="co-modes" role="group" aria-label="What the map shows"></div>
+  <div class="models" id="co-models" role="group" aria-label="Model" hidden></div>
+  <div class="co-loading" id="co-loading">Loading the county map…</div>
+  <figure class="co-fig">
+    <svg class="map comap" id="co-map" role="img" aria-label="County map"></svg>
+    <div class="colegend" id="co-legend"></div>
+  </figure>
+  <p class="co-info" id="co-info" aria-live="polite">Tap or hover over a county to see its numbers.</p>
+  <div class="stats" id="co-stats" hidden></div>
+  <div class="note">
+    <p id="co-note"></p>
+    <p><strong>What counties add.</strong> Weighting each county by its votes, race and ethnicity alone explained `r cf("race", 2000)`% of the
+    differences between counties in 2000 and `r cf("race", 2024)`% in 2024; education, cities, age and income went from `r cf("ses", 2000)`% to
+    `r cf("ses", 2024)`%. Race mattered more until 2016, largely because of the rural Black Belt of the South; education and cities overtook it as the
+    college and urban divide grew. Together they explain `r cf("both", 2024)`% in 2024.</p>
+    <p class="small muted">Counties are weighted by the votes cast in them, so a county of 500 voters does not count as much as one of
+    five million. Alaska reports by election district and is shown as one unit. For 2024, Connecticut's characteristics come from the
+    2017–2021 survey, the last one published by county. Results: MIT Election Data and Science Lab, <em>County Presidential Election
+    Returns 2000–2024</em> (<a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a>); characteristics: US Census Bureau
+    (2000 census and American Community Survey 5-year estimates).</p>
   </div>
 </section>
 

@@ -163,7 +163,7 @@ main { padding: 2.8rem 0 3.5rem; }
 .ticks { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); padding: 0 2px; }
 .seg { display: grid; grid-auto-flow: column; gap: 2px; background: var(--black); border: 2px solid var(--black); }
 .seg button { background: #fff; border: 0; padding: .4rem .8rem; cursor: pointer; font-weight: 600; min-height: 40px; }
-@media (max-width: 560px) { #pred-years { width: 100%; grid-auto-columns: 1fr; } #pred-years button { padding: .4rem 0; font-size: .88rem; } }
+@media (max-width: 560px) { #pred-years, #co-years, .co-modes { width: 100%; grid-auto-columns: 1fr; } #pred-years button, #co-years button { padding: .4rem 0; font-size: .88rem; } .co-modes button { padding: .4rem .3rem; font-size: .85rem; } }
 .seg button[aria-pressed="true"] { background: var(--black); color: #fff; }
 .models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--black); border: 2px solid var(--black); margin: 0 0 1.4rem; }
 .models button { background: #fff; border: 0; padding: .55rem .8rem; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: .1rem; }
@@ -264,6 +264,29 @@ footer a { color: var(--muted); }
   .year-big { font-size: 1.9rem; min-width: 4.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { svg.map path { transition: none; } }
+
+/* Tabs: shorter labels on phones */
+.tabs .s { display: none; }
+@media (max-width: 640px) { .tabs .l { display: none; } .tabs .s { display: inline; } }
+
+/* Counties */
+.co-modes { display: inline-grid; margin: 0 0 1rem; }
+.co-modes button:disabled { color: #aaa; cursor: default; }
+.co-loading { padding: 2rem 0; color: var(--muted); }
+.co-loading[hidden] { display: none; }
+.co-fig { margin: 0; }
+svg.comap { width: 100%; height: auto; display: block; }
+svg.comap path { stroke: #fff; stroke-width: .15; cursor: pointer; }
+svg.comap path:hover { stroke: var(--black); stroke-width: .9; }
+svg.comap .borders path { fill: none; stroke: #fff; stroke-width: .9; pointer-events: none; }
+.colegend { display: flex; flex-wrap: wrap; align-items: center; gap: 0; font-size: .78rem; color: var(--muted); margin-top: .5rem; max-width: 420px; }
+.colegend .lg-title { width: 100%; margin-bottom: .2rem; }
+.colegend span { display: inline-flex; flex-direction: column; min-width: 44px; }
+.colegend i { display: block; height: 12px; }
+.colegend .lg-ends { width: 100%; display: flex; justify-content: space-between; margin-top: .1rem; }
+.colegend .lg-ends span { min-width: 0; }
+.co-info { min-height: 3.2em; font-size: .92rem; margin: .8rem 0 0; }
+.models[hidden], .stats[hidden] { display: none; }
 </style>
 <div id="tip" role="tooltip"></div>
 <header class="top">
@@ -272,8 +295,9 @@ footer a { color: var(--muted); }
     <a class="brand" href="https://emanuelotazu.com">Emanuel Otazu<small>Data science &amp; social research</small></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button id="tab-overview" role="tab" type="button" aria-controls="overview">Overview</button>
-      <button id="tab-trends" role="tab" type="button" aria-controls="trends">Voting trends</button>
-      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions">What explains it</button>
+      <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="l">Voting trends</span><span class="s">Trends</span></button>
+      <button id="tab-counties" role="tab" type="button" aria-controls="counties">Counties</button>
+      <button id="tab-predictions" role="tab" type="button" aria-controls="predictions"><span class="l">What explains it</span><span class="s">Explain</span></button>
     </nav>
   </div>
 </header>
@@ -306,9 +330,10 @@ footer a { color: var(--muted); }
 </div>
 <div class="cols">
 <div>
-<h2 id="two-questions">Two questions</h2>
+<h2 id="three-questions">Three questions</h2>
 <ol type="1">
 <li><strong>How have party preferences changed across states and regions?</strong> The <em>Voting trends</em> tab shows every state’s result from 1976 to 2024 on a map you can play through time, and the history of any state you pick.</li>
+<li><strong>What do counties show that states hide?</strong> The <em>Counties</em> tab maps more than 3,000 counties for every election from 2000 to 2024: the result, the shift since the previous election, and where each model goes wrong.</li>
 <li><strong>Which state characteristics line up with how states vote?</strong> The <em>What explains it</em> tab compares, for each election from 2000 to 2024, the actual result with three simple models: one with education, cities, age and income, one with racial and ethnic makeup only, and one with both. You can switch between them, state by state and in electoral votes.</li>
 </ol>
 <h2 id="what-we-found">What we found</h2>
@@ -317,7 +342,8 @@ footer a { color: var(--muted); }
 <li>Education and cities line up with the map better than race does. The model with college education, urban share, median age and income, and no race variable, explains more of the differences between states (58–72% against 41–55%) and calls fewer states wrong: 51 wrong calls across the 7 elections, against 80. In 2024 it gets 47 of 50 states right.</li>
 <li>Its fit grows over time, from 58% in 2000 to 72% in 2024, as the college divide became one of the clearest lines in American politics.</li>
 <li>The race-only model expects mostly white states to vote Republican and diverse states to vote Democratic. It misses the Democratic lean of New England, and its fit depends on a few states with an unusual makeup such as Hawaii.</li>
-<li>No model explains everything: even combined (63–81%), they cannot see history, religion, region, local parties or campaigns.</li>
+<li>Counties tell a more nuanced story. Weighting each county by its votes, race and ethnicity explained more than education, cities, age and income until 2016 (41% against 27% in 2000), largely because of the rural Black Belt of the South; by 2024 the order had flipped (48% against 58%).</li>
+<li>No model explains everything: even combined (63–81% of state differences, 69% of county differences in 2024), they cannot see history, religion, region, local parties or campaigns.</li>
 </ul>
 </div>
 <div>
@@ -339,6 +365,7 @@ footer a { color: var(--muted); }
 <li><strong>Election results</strong>: MIT Election Data and Science Lab, <em>U.S. President 1976–2024</em>, Harvard Dataverse, <a href="https://doi.org/10.7910/DVN/42MVDX">doi:10.7910/DVN/42MVDX</a> (version 10.1, CC0). Official state-level returns for every candidate.</li>
 <li><strong>Race and ethnicity</strong>: US Census Bureau through the <a href="https://walker-data.com/tidycensus/">tidycensus</a> R package. 2000 and 2020: decennial census; 2008, 2012, 2016 and 2024: American Community Survey 1-year estimates (tables B02001 and B03001); 2004 uses the 2000 census.</li>
 <li><strong>Education, age and income</strong>: 2000 census (2000 and 2004) and American Community Survey 1-year estimates (tables B15002, B01002, B19013; 2020 uses 2019, the last standard 1-year release before it). <strong>Urban share</strong>: decennial census of 2000, 2010 or 2020, the closest to each election.</li>
+<li><strong>County results</strong>: MIT Election Data and Science Lab, <em>County Presidential Election Returns 2000–2024</em>, Harvard Dataverse, <a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a> (CC0). <strong>County characteristics</strong>: 2000 census and American Community Survey 5-year estimates (2005–2009 for 2008 up to 2020–2024 for 2024), with the urban share of the closest census.</li>
 <li><strong>Electoral votes</strong>: <a href="https://www.archives.gov/electoral-college">National Archives</a>, allocation by state for each election.</li>
 <li><strong>Map</strong>: US Census Bureau cartographic boundary file of states (1:20,000,000), with Alaska and Hawaii moved for display.</li>
 <li>Code, data and full method: <a href="https://github.com/emanuelotazu2/us-elections">github.com/emanuelotazu2/us-elections</a>.</li>
@@ -380,6 +407,39 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
       <div class="chart" id="trend"></div>
       <p class="small muted" id="st-note"></p>
     </aside>
+  </div>
+</section>
+
+<!-- COUNTIES -->
+<section id="counties" class="view" role="tabpanel" aria-labelledby="tab-counties" hidden="">
+  <p class="kicker">Counties</p>
+  <h1>How each county votes, and what lines up with it</h1>
+  <p class="lead">More than 3,000 counties show what state averages hide: cities against countryside, and places that
+  moved in opposite directions. Switch between the result, the shift since the previous election, and where each model goes wrong.</p>
+  <div class="controls">
+    <span class="year-big" id="co-year"></span>
+    <div class="seg" id="co-years" role="group" aria-label="Election year"></div>
+  </div>
+  <div class="seg co-modes" id="co-modes" role="group" aria-label="What the map shows"></div>
+  <div class="models" id="co-models" role="group" aria-label="Model" hidden=""></div>
+  <div class="co-loading" id="co-loading">Loading the county map…</div>
+  <figure class="co-fig">
+    <svg class="map comap" id="co-map" role="img" aria-label="County map"></svg>
+    <div class="colegend" id="co-legend"></div>
+  </figure>
+  <p class="co-info" id="co-info" aria-live="polite">Tap or hover over a county to see its numbers.</p>
+  <div class="stats" id="co-stats" hidden=""></div>
+  <div class="note">
+    <p id="co-note"></p>
+    <p><strong>What counties add.</strong> Weighting each county by its votes, race and ethnicity alone explained 41% of the
+    differences between counties in 2000 and 48% in 2024; education, cities, age and income went from 27% to
+    58%. Race mattered more until 2016, largely because of the rural Black Belt of the South; education and cities overtook it as the
+    college and urban divide grew. Together they explain 69% in 2024.</p>
+    <p class="small muted">Counties are weighted by the votes cast in them, so a county of 500 voters does not count as much as one of
+    five million. Alaska reports by election district and is shown as one unit. For 2024, Connecticut's characteristics come from the
+    2017–2021 survey, the last one published by county. Results: MIT Election Data and Science Lab, <em>County Presidential Election
+    Returns 2000–2024</em> (<a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a>); characteristics: US Census Bureau
+    (2000 census and American Community Survey 5-year estimates).</p>
   </div>
 </section>
 
@@ -433,7 +493,7 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
 <script>
 
 /* US Elections dashboard: draws the maps and charts in the browser from the JSON in
-   <script id="data">. No libraries. Views: #overview, #trends[/ST[/YEAR]], #predictions[/YEAR]. */
+   <script id="site-data">. No libraries. Views: #overview, #trends[/ST[/YEAR]], #counties[/YEAR[/MODE[/MODEL]]], #predictions[/YEAR[/MODEL]]. The county data (counties.json) loads when its tab opens. */
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("site-data").textContent);
@@ -444,7 +504,7 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
   var NAMES = D.states.map(function (s) { return s.a; })
     .sort(function (a, b) { return byAbb[a].n < byAbb[b].n ? -1 : 1; });
 
-  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "US", my: MY[MY.length - 1], mm: "ses", sort: "error" };
+  var state = { view: "overview", year: YEARS[YEARS.length - 1], st: "US", my: MY[MY.length - 1], mm: "ses", sort: "error", cy: 2024, cmode: "result", cmm: "ses" };
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -782,8 +842,150 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
     });
   }
 
+  // ---------- COUNTIES (data loaded when the tab first opens) ----------
+  var C = null, cLoading = false, cPaths = [];
+  var CMODES = [["result", "Result"], ["shift", "Shift since previous"], ["error", "Model error"]];
+  // diverging scale for shifts and errors, in margin points: red = toward Republicans, blue = toward Democrats
+  var SEDGES = [-0.15, -0.10, -0.05, -0.02, 0.02, 0.05, 0.10, 0.15];
+  var SRAMP = ["#8f1f16", "#d9382b", "#e98a80", "#f5cdc8", "#ececE8", "#cbd6ec", "#86a0d0", "#1e4c9a", "#122f61"];
+  function colorS(v) { var i = 0; while (i < SEDGES.length && v >= SEDGES[i]) i++; return SRAMP[i]; }
+  function cYearIdx(y) { return C.years.indexOf(y); }
+  function cv(arr, i) { var v = arr[i]; return v === null || v === undefined ? null : v / 1000; }
+
+  function loadCounties() {
+    if (C || cLoading) return;
+    cLoading = true;
+    fetch("counties.json").then(function (r) { return r.json(); }).then(function (data) {
+      C = data; buildCounties(); $("co-loading").hidden = true; drawCounties();
+    }).catch(function () { $("co-loading").textContent = "The county map could not be loaded. Please reload the page."; });
+  }
+
+  function buildCounties() {
+    var svg = $("co-map");
+    svg.setAttribute("viewBox", "0 0 960 " + C.view_h);
+    var g = el("g", {}, svg);
+    C.d.forEach(function (d, i) { cPaths.push(el("path", { d: d, "data-i": i }, g)); });
+    var b = el("g", { "class": "borders" }, svg);
+    C.borders.forEach(function (d) { el("path", { d: d }, b); });
+    function info(i) {
+      var y = state.cy, k = C.years.indexOf(y), dem = cv(C.dem[y], i), rep = cv(C.rep[y], i);
+      var name = C.name[i] + ", " + C.abb[i];
+      if (dem === null) return "<b>" + name + "</b><br>No result for " + y;
+      var h = "<b>" + name + " \u00b7 " + y + "</b><br>Democrat " + pct(dem) + " \u00b7 Republican " + pct(rep) + "<br>Margin: " + lead(dem - rep);
+      if (k > 0) {
+        var py = C.years[k - 1], pd = cv(C.dem[py], i), pr = cv(C.rep[py], i);
+        if (pd !== null) h += "<br>Shift since " + py + ": " + (dem - rep - (pd - pr) > 0 ? "toward Democrats " : "toward Republicans ") + pts(Math.abs(dem - rep - (pd - pr))).replace("+", "") + " pts";
+      }
+      if (state.cmode === "error") {
+        var p = cv(C.pred[state.cmm][y], i);
+        if (p !== null) h += "<br>Predicted margin (" + modelOf(state.cmm).name.toLowerCase() + "): " + lead(p);
+      }
+      return h;
+    }
+    svg.addEventListener("mousemove", function (ev) {
+      var i = ev.target.getAttribute && ev.target.getAttribute("data-i");
+      if (i === null || i === undefined) { hideTip(); return; }
+      showTip(info(+i), ev);
+    });
+    svg.addEventListener("mouseleave", hideTip);
+    svg.addEventListener("click", function (ev) {
+      var i = ev.target.getAttribute && ev.target.getAttribute("data-i");
+      if (i !== null && i !== undefined) { $("co-info").innerHTML = info(+i); $("co-info").dataset.touched = "1"; }
+    });
+
+    var ys = $("co-years");
+    C.years.forEach(function (y) {
+      var bt = document.createElement("button"); bt.type = "button"; bt.textContent = y; bt.value = y;
+      bt.addEventListener("click", function () { state.cy = y; drawCounties(); syncHash(); });
+      ys.appendChild(bt);
+    });
+    var ms = $("co-modes");
+    CMODES.forEach(function (m) {
+      var bt = document.createElement("button"); bt.type = "button"; bt.textContent = m[1]; bt.value = m[0];
+      bt.addEventListener("click", function () { state.cmode = m[0]; drawCounties(); syncHash(); });
+      ms.appendChild(bt);
+    });
+    var mm = $("co-models");
+    MODELS.forEach(function (m) {
+      var bt = document.createElement("button"); bt.type = "button"; bt.value = m.k;
+      bt.innerHTML = '<span class="mname">' + m.name + '</span><span class="mscore"></span>';
+      bt.addEventListener("click", function () { state.cmm = m.k; drawCounties(); syncHash(); });
+      mm.appendChild(bt);
+    });
+  }
+
+  function legendHTML(items) {
+    return items.map(function (it) { return '<span><i style="background:' + it[0] + '"></i>' + it[1] + "</span>"; }).join("");
+  }
+
+  function drawCounties() {
+    if (!C) { loadCounties(); return; }
+    var y = state.cy, k = cYearIdx(y);
+    if (k < 0) { y = state.cy = C.years[C.years.length - 1]; k = C.years.length - 1; }
+    if (state.cmode === "shift" && k === 0) state.cmode = "result";
+    $("co-year").textContent = y;
+    Array.prototype.forEach.call($("co-years").children, function (b) { b.setAttribute("aria-pressed", String(+b.value === y)); });
+    Array.prototype.forEach.call($("co-modes").children, function (b) {
+      b.setAttribute("aria-pressed", String(b.value === state.cmode));
+      b.disabled = b.value === "shift" && k === 0;
+      if (b.value === "shift") b.textContent = k > 0 ? "Shift since " + C.years[k - 1] : "Shift since previous";
+    });
+    var showModels = state.cmode === "error";
+    $("co-models").hidden = !showModels; $("co-stats").hidden = !showModels;
+    var dem = C.dem[y], rep = C.rep[y], py = k > 0 ? C.years[k - 1] : null;
+    var nD = 0, nR = 0, vD = 0, vR = 0, toD = 0, toR = 0;
+    cPaths.forEach(function (p, i) {
+      var d = cv(dem, i), r = cv(rep, i), fill = "#ddd";
+      if (d !== null) {
+        if (d > r) nD++; else nR++;
+        if (state.cmode === "result") fill = color2(d / (d + r));
+        else if (state.cmode === "shift") {
+          var pd = cv(C.dem[py], i), pr = cv(C.rep[py], i);
+          if (pd !== null) { var sh = (d - r) - (pd - pr); fill = colorS(sh); if (sh > 0) toD++; else toR++; }
+        } else {
+          var pm2 = cv(C.pred[state.cmm][y], i);
+          if (pm2 !== null) fill = colorS(pm2 - (d - r));
+        }
+      }
+      p.setAttribute("fill", fill);
+    });
+    var lg = $("co-legend");
+    if (state.cmode === "result") {
+      lg.innerHTML = '<div class="lg-title">Democratic share of the two-party vote</div>' +
+        legendHTML([[RAMP[0], "&lt;35%"], [RAMP[2], ""], [RAMP[3], "50%"], [RAMP[4], ""], [RAMP[5], ""], [RAMP[7], "65%+"]]);
+      $("co-note").textContent = "In " + y + ", Republicans won " + nR.toLocaleString("en-US") + " counties and Democrats " + nD.toLocaleString("en-US") +
+        ". Most Democratic votes come from a few hundred large, urban counties; most counties are small and rural.";
+    } else {
+      var lab = state.cmode === "shift" ? ["Moved toward Republicans", "Toward Democrats"] : ["Model too Republican", "Too Democratic"];
+      lg.innerHTML = '<div class="lg-title">' + (state.cmode === "shift" ? "Change in margin since " + py : "Predicted minus actual margin") + ", points</div>" +
+        legendHTML([[SRAMP[0], "\u221215+"], [SRAMP[2], ""], [SRAMP[3], ""], [SRAMP[4], "\u00b12"], [SRAMP[5], ""], [SRAMP[6], ""], [SRAMP[8], "+15"]]) +
+        '<div class="lg-ends"><span>' + lab[0] + "</span><span>" + lab[1] + "</span></div>";
+      if (state.cmode === "shift")
+        $("co-note").textContent = "From " + py + " to " + y + ", " + toR.toLocaleString("en-US") + " counties moved toward Republicans and " +
+          toD.toLocaleString("en-US") + " toward Democrats (change in the Democratic minus Republican margin).";
+    }
+    if (showModels) {
+      var fits = C.fit.filter(function (f) { return f.year === y; });
+      Array.prototype.forEach.call($("co-models").children, function (b) {
+        b.setAttribute("aria-pressed", String(b.value === state.cmm));
+        var f = fits.filter(function (x) { return x.model === b.value; })[0];
+        b.querySelector(".mscore").textContent = f ? Math.round(f.r2 * 100) + "% of the differences explained" : "";
+      });
+      var f = fits.filter(function (x) { return x.model === state.cmm; })[0];
+      if (f) {
+        $("co-stats").innerHTML =
+          "<div><b>" + Math.round(f.r2 * 100) + "%</b><span>of the differences between county margins explained</span></div>" +
+          "<div><b>" + Math.round(f.r2_loo * 100) + "%</b><span>when each county is predicted from all the others</span></div>" +
+          "<div><b>" + Math.round(f.votes_right * 100) + "%</b><span>of votes cast in counties whose winner it gets right</span></div>";
+        $("co-note").textContent = "Blue counties voted more Republican than the model expected; red ones more Democratic. " +
+          "Where whole regions share a colour, something the model does not see is at work: history, religion, local parties or campaigns.";
+      }
+    }
+    if (!$("co-info").dataset.touched) $("co-info").textContent = finePointer ? "Hover over a county to see its numbers." : "Tap a county to see its numbers.";
+  }
+
   // ---------- views and address ----------
-  var VIEWS = ["overview", "trends", "predictions"];
+  var VIEWS = ["overview", "trends", "counties", "predictions"];
   function show(view) {
     state.view = view;
     VIEWS.forEach(function (v) {
@@ -793,10 +995,16 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
     if (view !== "trends") stopPlay();
     if (view === "trends") drawTrends();
     if (view === "predictions") drawPred();
+    if (view === "counties") drawCounties();
+  }
+  function hashFor(v) {
+    return v === "trends" ? "#trends/" + state.st + "/" + state.year
+      : v === "predictions" ? "#predictions/" + state.my + "/" + state.mm
+      : v === "counties" ? "#counties/" + state.cy + "/" + state.cmode + (state.cmode === "error" ? "/" + state.cmm : "")
+      : "#overview";
   }
   function syncHash() {
-    var h = state.view === "trends" ? "#trends/" + state.st + "/" + state.year
-      : state.view === "predictions" ? "#predictions/" + state.my + "/" + state.mm : "#overview";
+    var h = hashFor(state.view);
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   function readHash() {
@@ -808,13 +1016,17 @@ References: MIT Election Data and Science Lab, Election Data. National Conferenc
     }
     if (v === "predictions" && p[1] && MY.indexOf(+p[1]) >= 0) state.my = +p[1];
     if (v === "predictions" && p[2] && modelOf(p[2])) state.mm = p[2];
+    if (v === "counties") {
+      if (p[1] && MY.indexOf(+p[1]) >= 0) state.cy = +p[1];
+      if (p[2] && CMODES.some(function (m) { return m[0] === p[2]; })) state.cmode = p[2];
+      if (p[3] && modelOf(p[3])) state.cmm = p[3];
+    }
     show(v);
   }
   VIEWS.forEach(function (v) {
     $("tab-" + v).addEventListener("click", function () {
       show(v);
-      var h = v === "trends" ? "#trends/" + state.st + "/" + state.year : v === "predictions" ? "#predictions/" + state.my + "/" + state.mm : "#overview";
-      history.pushState(null, "", h);
+      history.pushState(null, "", hashFor(v));
       window.scrollTo(0, 0);
     });
   });
