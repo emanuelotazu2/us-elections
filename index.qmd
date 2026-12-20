@@ -45,10 +45,10 @@ cat("<style>\n", readLines("www/style.css"), "</style>\n", sep = "\n")
 ```{=html}
 <div id="tip" role="tooltip"></div>
 <div class="ballot-strip"><div class="wrap"><span>US presidential elections · 1976–2024</span><span>13 elections · 50 states + DC · 3,114 counties</span></div></div>
-<nav class="wrap topnav" aria-label="Site"><a class="back" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a></nav>
 <header class="top">
   <div class="wrap head">
     <a class="brand" href="#overview" data-go="overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="19" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M5.5 11.5l4 4 7.5-9" fill="none" stroke="#1f6b4f" stroke-width="2.6"/></svg>US Elections<small>by Emanuel Otazu</small></a>
+    <a class="home" href="https://emanuelotazu.com/" data-back aria-label="Volver al portafolio">&larr; <span>Portafolio</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button id="tab-overview" role="tab" type="button" aria-controls="overview"><span class="n">01</span>Overview</button>
       <button id="tab-trends" role="tab" type="button" aria-controls="trends"><span class="n">02</span>Map</button>
@@ -224,7 +224,6 @@ every result is an association between places, not a cause.
 </main>
 <footer>
   <div class="wrap">
-    <p><a class="back" href="https://emanuelotazu.com/" data-back>&larr; <span>Volver al portafolio</span></a></p>
     <p>Data: MIT Election Data and Science Lab; US Census Bureau; National Archives. Map and charts drawn in the browser, no tracking cookies.
     <a href="https://github.com/emanuelotazu2/us-elections">Code on GitHub</a> · <a href="https://emanuelotazu.com">emanuelotazu.com</a></p>
   </div>

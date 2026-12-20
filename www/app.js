@@ -11,6 +11,7 @@
   (function backLinks() {
     var HOME = { es: "https://emanuelotazu.com/", pt: "https://emanuelotazu.com/pt/", en: "https://emanuelotazu.com/en/" };
     var LABEL = { es: "Volver al portafolio", pt: "Voltar ao portf\u00f3lio", en: "Back to portfolio" };
+    var SHORT = { es: "Portafolio", pt: "Portf\u00f3lio", en: "Portfolio" };
     var q = new URLSearchParams(location.search).get("desde"), lang = q && HOME[q] ? q : null;
     try { if (lang) sessionStorage.setItem("desde", lang); else lang = sessionStorage.getItem("desde"); } catch (e) { /* storage blocked */ }
     if (!HOME[lang]) lang = "es";
@@ -19,7 +20,8 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function (a) {
       a.href = HOME[lang];
       a.setAttribute("hreflang", lang);
-      var sp = a.querySelector("span"); if (sp) sp.textContent = LABEL[lang];
+      var sp = a.querySelector("span"); if (sp) sp.textContent = SHORT[lang];
+      a.setAttribute("aria-label", LABEL[lang]); a.title = LABEL[lang];
       a.addEventListener("click", function (e) { if (fromPortfolio && history.length > 1) { e.preventDefault(); history.back(); } });
     });
   })();

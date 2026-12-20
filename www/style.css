@@ -269,9 +269,10 @@ details.more[hidden] { display: none; }
 .swing-note[hidden] { display: none; }
 
 /* Back to portfolio (top of the page and footer) */
-.topnav { padding-top: .7rem; }
-.back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 12px; border: 1px solid #d8d6cf;
-  border-radius: 999px; background: #fff; font-size: .85rem; font-weight: 500; color: var(--black); text-decoration: none; }
-@media (hover: hover) { .back:hover { border-color: var(--black); } }
-footer .back { color: var(--black); }
+/* Back to the portfolio: one short link in the sticky header, next to the brand */
+.home { display: inline-flex; align-items: center; gap: 5px; padding-bottom: .6rem; font-size: .85rem; font-weight: 500;
+  color: var(--muted); text-decoration: none; white-space: nowrap; }
+.home::before { content: ""; width: 1px; height: 1.1em; background: var(--line); margin-right: .55rem; }
+@media (hover: hover) { .home:hover { color: var(--accent); } }
+@media (max-width: 640px) { .home { margin-left: auto; } .home::before { display: none; } }
 
